@@ -1,0 +1,251 @@
+/* ----------------------------- Responsive --------------------------- */
+
+@media (max-width: 1180px) {
+  .stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .benefit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+  .hero {
+    padding: 52px 0 40px;
+  }
+  .preview {
+    transform: none;
+  }
+  .dash-grid,
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chat-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chat-aside {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 272px;
+    transform: translateX(-102%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    background: color-mix(in srgb, var(--bg-soft) 98%, #000);
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgba(3, 5, 9, 0.6);
+    backdrop-filter: blur(3px);
+  }
+  .hamburger {
+    display: inline-flex;
+  }
+  .topbar {
+    padding: 12px 18px;
+  }
+  .content {
+    padding: 20px 18px 40px;
+  }
+  .auth-shell {
+    grid-template-columns: 1fr;
+  }
+  .auth-side {
+    display: none;
+  }
+  .auth-main {
+    min-height: 100dvh;
+  }
+}
+
+@media (max-width: 720px) {
+  .nav-links {
+    display: none;
+  }
+  .nav-inner {
+    height: 66px;
+  }
+  .nav-actions .btn-ghost {
+    display: none;
+  }
+  .hero h1 {
+    font-size: clamp(2.1rem, 8.5vw, 2.7rem);
+  }
+  .hero-sub {
+    font-size: 15px;
+  }
+  .hero-actions .btn {
+    flex: 1;
+  }
+  .section {
+    padding: 44px 0;
+  }
+  .benefit-grid {
+    grid-template-columns: 1fr;
+  }
+  .benefit {
+    min-height: 0;
+  }
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chat-aside {
+    grid-template-columns: 1fr;
+  }
+  .chat-shell {
+    min-height: 0;
+  }
+  .chat-card {
+    height: calc(100dvh - 108px);
+    min-height: 460px;
+  }
+  .chat-scroll {
+    max-height: none;
+    min-height: 0;
+  }
+  .preview-float {
+    left: 8px;
+    bottom: -14px;
+    font-size: 10.5px;
+    padding: 8px 11px;
+  }
+  .preview-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .page-head {
+    align-items: flex-start;
+  }
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .container {
+    padding: 0 18px;
+  }
+  .topbar-right .hide-sm {
+    display: none;
+  }
+  .topbar {
+    padding: 10px 14px;
+    gap: 10px;
+    min-height: 60px;
+  }
+  .topbar h1 {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .topbar .crumb {
+    display: none;
+  }
+  .profile-select .who strong {
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .profile-select .who small {
+    display: none;
+  }
+  .profile-select .select-trigger {
+    padding: 4px 9px 4px 4px;
+    gap: 7px;
+  }
+  .profile-select .select-trigger .avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
+  }
+  .page-head .actions .btn {
+    flex: 1;
+  }
+  .stat-grid {
+    gap: 10px;
+  }
+  .stat-card {
+    padding: 14px;
+  }
+  .stat-value {
+    font-size: 24px;
+  }
+  .card-block {
+    padding: 16px;
+  }
+  .chart-bars {
+    height: 150px;
+    gap: 6px;
+  }
+  .toolbar {
+    gap: 7px;
+  }
+  .search {
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .segmented,
+  .chip-row {
+    width: 100%;
+  }
+  .segmented button {
+    flex: 1;
+    justify-content: center;
+  }
+  .chat-scroll {
+    padding: 14px 12px;
+  }
+  .msg {
+    max-width: 94%;
+  }
+  .mini-item .badge[class*="type-"] {
+    display: none;
+  }
+  .mini-item .badge {
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+  .content {
+    gap: 14px;
+  }
+  .drawer-head,
+  .drawer-body,
+  .drawer-foot {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .preview-body {
+    padding: 13px;
+  }
+  .saved-toast {
+    bottom: 14px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
