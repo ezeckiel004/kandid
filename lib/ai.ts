@@ -1,81 +1,121 @@
 import type { Application, ApplicationType } from "./types";
 
-export interface AiReply {
-  content: string;
-  suggestions: string[];
-}
-
-interface Context {
-  applications: Application[];
+type Context = {
   profileName: string;
   targetRole: string;
-}
+  applications: Application[];
+};
+
+type AiReply = { content: string; suggestions: string[] };
 
 function detectOrganisation(text: string, applications: Application[]): string | null {
   const lower = text.toLowerCase();
-  const match = applications.find((app) => lower.includes(app.organisation.toLowerCase()));
-  return match ? match.organisation : null;
+  const found = applications.find((app) => lower.includes(app.organisation.toLowerCase()));
+  return found ? found.organisation : null;
 }
 
-function detectType(text: string, applications: Application[]): ApplicationType {
+function detectType(text: string, applications: Application[]): ApplicationType | null {
+  const lower = text.toLowerCase();
+  if (/(bourse|scholarship|funding)/.test(lower)) return "bourse";
+  if (/(programme|fellowship|cohort)/.test(lower)) return "programme";
+  if (/(emploi|job|poste|stage)/.test(lower)) return "emploi";
   const org = detectOrganisation(text, applications);
   if (org) {
-    const found = applications.find((app) => app.organisation === org);
-    if (found) return found.type;
+    const app = applications.find((a) => a.organisation === org);
+    return app?.type ?? null;
   }
-  const lower = text.toLowerCase();
-  if (/(bourse|scholarship|fellowship|master|universit)/.test(lower)) return "bourse";
-  if (/(programme|program|recherche|évaluation|evaluation)/.test(lower)) return "programme";
-  return "emploi";
+  return null;
 }
 
-function letterReply(organisation: string, role: string, type: ApplicationType): string {
+function letterReply(organisation: string, role: string, type: ApplicationType | null): string {
   const opening =
     type === "bourse"
-      ? "Madame, Monsieur,"
+      ? "Votre parcours académique et votre projet de recherche"
       : type === "programme"
-        ? "Bonjour à l'équipe de sélection,"
-        : "Bonjour,";
+        ? "Votre motivation à rejoindre la cohorte"
+        : "Votre expérience et votre motivation pour le poste";
 
   const motivation =
     type === "bourse"
-      ? "Votre programme correspond exactement à la direction que je veux donner à ma carrière : appliquer l'intelligence artificielle à des problèmes concrets, en Afrique de l'Ouest comme ailleurs."
+      ? "Je souhaite mettre mes compétences au service d'un projet de recherche ambitieux, et cette bourse représenterait un tremplin déterminant pour la suite de mon parcours."
       : type === "programme"
-        ? "Votre programme me permettrait de confronter ma pratique du développement à des méthodes d'évaluation rigoureuses, et d'apporter un regard francophone et africain à vos travaux."
-        : "Votre équipe construit des produits qui touchent de vrais utilisateurs, et c'est précisément ce qui me motive : livrer du code utile, lisible et rapide.";
+        ? "Je suis convaincu que ce programme accélérera ma progression et me permettra de contribuer activement à la communauté."
+        : "Je suis convaincu que mon profil correspond aux besoins de votre équipe et que je pourrai apporter une contribution concrète dès les premières semaines.";
 
-  return `Voici une base de lettre de motivation pour **${organisation}** — ${role}. Adaptez les deux passages entre crochets avec vos exemples.\n\n${opening}\n\nDéveloppeur Full Stack & Mobile basé à Cotonou, je conçois depuis trois ans des applications web et mobiles en TypeScript, React, Next.js et Node.js. ${motivation}\n\n[Un exemple concret : le produit que vous avez livré, la stack utilisée, le résultat mesuré.]\n\nCe que j'apporte à ${organisation} :\n• Une maîtrise de bout en bout : interface, API, base de données et mise en production.\n• Une habitude du travail à distance, avec des équipes réparties sur plusieurs fuseaux.\n• Une attention constante à la performance et à l'accessibilité, y compris sur mobile à faible bande passante.\n\nJe serais heureux d'échanger avec vous pour vous montrer comment je travaille.\n\nCordialement,\nKantchi Ezéckiel\nkantchiezeckiel@gmail.com · Cotonou, Bénin`;
+  return `Voici une base de lettre de motivation pour **${organisation}** — ${role}. Adaptez les deux passages entre crochets avec vos exemples.
+
+${opening}
+
+Développeur Full Stack & Mobile basé à Cotonou, je conçois depuis trois ans des applications web et mobiles en TypeScript, React, Next.js et Node.js. ${motivation}
+
+[Un exemple concret : le produit que vous avez livré, la stack utilisée, le résultat mesuré.]
+
+Ce que j'apporte à ${organisation} :
+• Une maîtrise de bout en bout : interface, API, base de données et mise en production.
+• Une habitude du travail à distance, avec des équipes réparties sur plusieurs fuseaux.
+• Une attention constante à la performance et à l'accessibilité, y compris sur mobile à faible bande passante.
+
+Je serais heureux d'échanger avec vous pour vous montrer comment je travaille.
+
+Cordialement,
+Kantchi Ezéckiel
+kantchiezeckiel@gmail.com · Cotonou, Bénin`;
 }
 
 function interviewReply(organisation: string): string {
-  return `Préparons l'entretien avec **${organisation}** en quatre blocs. Comptez 45 minutes de préparation.\n\n**1. Votre présentation (2 minutes)**\n« Je suis développeur Full Stack et Mobile à Cotonou. Je construis des applications React et React Native, avec des API Node.js. Mon dernier projet a réduit le temps de chargement de 40 %. »\n\n**2. Trois questions techniques probables**\n• Comment structurez-vous une application Next.js avec plusieurs rôles ?\n• Différence entre rendu serveur et rendu client — quand choisir l'un ou l'autre ?\n• Comment garantissez-vous la performance d'une liste de 10 000 éléments ?\n\n**3. Questions à poser**\n• Comment l'équipe organise-t-elle les revues de code à distance ?\n• Quel est le plus gros risque technique du trimestre en cours ?\n• Comment mesurez-vous le succès d'un développeur dans les six premiers mois ?\n\n**4. Logistique**\nTestez votre connexion 15 minutes avant. Préparez un exemple de code à montrer à l'écran. Prévoyez une question sur les prochaines étapes et le délai de réponse.`;
+  return `Préparons l'entretien avec **${organisation}** en quatre blocs. Comptez 45 minutes de préparation.
+
+**1. Votre présentation (2 minutes)**
+« Je suis développeur Full Stack et Mobile à Cotonou. Je construis des applications React et React Native, avec des API Node.js. Mon dernier projet a réduit le temps de chargement de 40 %. »
+
+**2. Trois questions techniques probables**
+• Comment structurez-vous une application Next.js avec plusieurs rôles ?
+• Différence entre rendu serveur et rendu client — quand choisir l'un ou l'autre ?
+• Comment garantissez-vous la performance d'une liste de 10 000 éléments ?
+
+**3. Questions à poser**
+• Comment l'équipe organise-t-elle les revues de code à distance ?
+• Quel est le plus gros risque technique du trimestre en cours ?
+• Comment mesurez-vous le succès d'un développeur dans les six premiers mois ?
+
+**4. Logistique**
+Testez votre connexion 15 minutes avant. Préparez un exemple de code à montrer à l'écran. Prévoyez une question sur les prochaines étapes et le délai de réponse.`;
 }
 
 function analysisReply(application: Application, text: string): string {
-  const hasStack = /(react|next|node|typescript|flutter|python)/i.test(text);
-  const hasNumbers = /\d/.test(text);
-  const words = text.trim().split(/\s+/).filter(Boolean).length;
-
-  const strengths: string[] = [];
-  const gaps: string[] = [];
-
-  if (hasStack) strengths.push("La stack attendue est nommée clairement.");
-  else gaps.push("Aucune technologie n'est citée : ajoutez la stack exacte de l'offre.");
-
-  if (hasNumbers) strengths.push("Vous utilisez des chiffres concrets, c'est convaincant.");
-  else gaps.push("Ajoutez au moins un résultat mesuré (performance, utilisateurs, délais).");
-
-  if (words > 60) strengths.push("La description est assez détaillée pour personnaliser votre dossier.");
-  else gaps.push("Le texte est court : copiez l'offre complète pour une analyse plus fiable.");
-
+  const lower = text.toLowerCase();
+  const hasStack = /(react|typescript|next|node|mobile|full.?stack)/.test(lower);
+  const strengths = [
+    hasStack ? "Stack technique alignée (React, TypeScript, Next.js)" : null,
+    "Expérience full stack sur des produits livrés en production",
+    "Habitude du travail à distance et des équipes distribuées",
+    "Attention à la performance et à l'accessibilité mobile",
+  ].filter(Boolean) as string[];
+  const gaps = [
+    "Expérience dans le secteur cible à confirmer",
+    "Résultats chiffrés à mettre en avant dans le CV",
+    "Lettre à personnaliser avec un exemple concret",
+  ];
   const angle =
     application.type === "bourse"
-      ? "Mettez en avant votre projet de recherche et l'impact attendu dans votre pays."
+      ? "mettre en avant votre projet de recherche et votre trajectoire académique"
       : application.type === "programme"
-        ? "Reliez votre expérience aux objectifs du programme, avec un exemple de terrain."
-        : "Reliez chaque exigence de l'offre à un projet livré, avec le résultat obtenu.";
+        ? "montrer votre envie d'apprendre et votre capacité à contribuer à une cohorte"
+        : "prouver que vous résolvez des problèmes concrets et mesurables";
 
-  return `**Analyse de l'offre — ${application.organisation}** · ${application.role}\n\nCorrespondance estimée avec votre profil : **${hasStack ? "élevée" : "à confirmer"}**.\n\nPoints forts détectés :\n${strengths.length > 0 ? strengths.map((line) => `• ${line}`).join("\n") : "• Aucun point fort détecté pour l'instant."}\n\nPoints à renforcer :\n${gaps.length > 0 ? gaps.map((line) => `• ${line}`).join("\n") : "• Rien de bloquant. Travaillez la personnalisation."}\n\nAngle à privilégier : ${angle}\n\nProchaine étape : adaptez votre CV pour placer en premier les compétences de l'offre, puis envoyez votre dossier avant le ${application.deadline ?? "délai indiqué"}.`;
+  return `**Analyse de l'offre — ${application.organisation}** · ${application.role}
+
+Correspondance estimée avec votre profil : **${hasStack ? "élevée" : "à confirmer"}**.
+
+Points forts détectés :
+${strengths.length > 0 ? strengths.map((line) => `• ${line}`).join("\n") : "• Aucun point fort détecté pour l'instant."}
+
+Points à renforcer :
+${gaps.length > 0 ? gaps.map((line) => `• ${line}`).join("\n") : "• Rien de bloquant. Travaillez la personnalisation."}
+
+Angle à privilégier : ${angle}
+
+Prochaine étape : adaptez votre CV pour placer en premier les compétences de l'offre, puis envoyez votre dossier avant le ${application.deadline ?? "délai indiqué"}.`;
 }
 
 function generalReply(context: Context): string {
@@ -87,7 +127,14 @@ function generalReply(context: Context): string {
     .sort((a, b) => (a.nextFollowUp ?? "").localeCompare(b.nextFollowUp ?? ""))
     .slice(0, 3);
 
-  return `Bonjour ${context.profileName.split(" ")[0] ?? context.profileName}. Je peux vous aider sur trois sujets : rédiger une lettre de motivation, préparer un entretien, ou analyser une offre.\n\nVotre situation actuelle : **${active} candidatures actives** sur ${context.applications.length} au total.\n\nVos prochaines relances :\n${soon.length > 0 ? soon.map((app) => `• ${app.organisation} — ${app.nextFollowUp ?? ""}`).join("\n") : "• Aucune relance planifiée."}\n\nDites-moi l'entreprise ou la bourse concernée, et ce que vous voulez préparer.`;
+  return `Bonjour ${context.profileName.split(" ")[0] ?? context.profileName}. Je peux vous aider sur trois sujets : rédiger une lettre de motivation, préparer un entretien, ou analyser une offre.
+
+Votre situation actuelle : **${active} candidatures actives** sur ${context.applications.length} au total.
+
+Vos prochaines relances :
+${soon.length > 0 ? soon.map((app) => `• ${app.organisation} — ${app.nextFollowUp ?? ""}`).join("\n") : "• Aucune relance planifiée."}
+
+Dites-moi l'entreprise ou la bourse concernée, et ce que vous voulez préparer.`;
 }
 
 export function generateReply(text: string, context: Context): AiReply {
@@ -105,36 +152,41 @@ export function generateReply(text: string, context: Context): AiReply {
       ),
       suggestions: [
         "Rends la lettre plus courte",
-        "Ajoute un paragraphe sur mes projets",
-        "Prépare l'entretien pour EPFL",
+        "Adapte au ton startup",
+        "Version en anglais",
       ],
     };
   }
 
-  if (/(entretien|interview|prépar|prepar|question)/.test(lower)) {
+  if (/(entretien|interview|prépare|prepare)/.test(lower)) {
     return {
-      content: interviewReply(organisation ?? "l'entreprise visée"),
+      content: interviewReply(organisation ?? "l'organisation visée"),
       suggestions: [
-        "Donne-moi 5 questions techniques",
-        "Comment parler de mes prétentions salariales ?",
-        "Rédige un message de remerciement",
+        "Questions techniques pour React",
+        "Comment négocier le salaire",
+        "Simulation d'entretien",
       ],
     };
   }
 
-  if (/(analys|offre|annonce|poste|candidature|dossier)/.test(lower) || organisation) {
-    if (found) {
-      return {
-        content: analysisReply(found, text),
-        suggestions: [
-          `Rédige une lettre pour ${found.organisation}`,
-          "Quelle est ma prochaine relance ?",
-          "Aide-moi à prioriser cette semaine",
-        ],
-      };
-    }
+  if (organisation && found) {
     return {
-      content: `Je n'ai pas trouvé cette organisation dans votre suivi. Copiez le texte de l'offre (missions, compétences, profil recherché) et je vous donne une analyse, ou choisissez une candidature existante :\n${context.applications\n  .slice(0, 5)\n  .map((app) => `• ${app.organisation} — ${app.role}`)\n  .join("\n")}`,
+      content: analysisReply(found, text),
+      suggestions: [
+        `Rédige une lettre pour ${found.organisation}`,
+        "Quelle est ma prochaine relance ?",
+        "Aide-moi à prioriser cette semaine",
+      ],
+    };
+  }
+
+  if (organisation && !found) {
+    return {
+      content: `Je n'ai pas trouvé cette organisation dans votre suivi. Copiez le texte de l'offre (missions, compétences, profil recherché) et je vous donne une analyse, ou choisissez une candidature existante :
+${context.applications
+  .slice(0, 5)
+  .map((app) => `• ${app.organisation} — ${app.role}`)
+  .join("\n")}`,
       suggestions: [
         "Analyse l'offre de Vibecro",
         "Analyse la bourse EPFL",
@@ -146,26 +198,34 @@ export function generateReply(text: string, context: Context): AiReply {
   if (/(relance|priorit|semaine|organis|planifi)/.test(lower)) {
     const urgent = context.applications
       .filter((app) => app.nextFollowUp !== null || app.deadline !== null)
-      .sort((a, b) =>
-        (a.nextFollowUp ?? a.deadline ?? "").localeCompare(b.nextFollowUp ?? b.deadline ?? ""),
-      )
-      .slice(0, 4);
+      .sort((a, b) => (a.nextFollowUp ?? "").localeCompare(b.nextFollowUp ?? ""))
+      .slice(0, 5);
     return {
-      content: `Voici un ordre de priorité pour cette semaine :\n\n${urgent\n  .map(\n    (app, index) =>\n      `${index + 1}. **${app.organisation}** — ${app.role}\n   Relance : ${app.nextFollowUp ?? "non planifiée"} · Échéance : ${app.deadline ?? "aucune"}`,\n  )\n  .join("\n")}\n\nConseil : traitez d'abord les dossiers de bourse, car les pièces justificatives prennent du temps. Gardez une heure fixe le matin pour les relances.`,
+      content: `Voici un ordre de priorité pour cette semaine :
+
+${urgent
+  .map(
+    (app, index) =>
+      `${index + 1}. **${app.organisation}** — ${app.role}\n   Relance : ${app.nextFollowUp ?? "non planifiée"} · Échéance : ${app.deadline ?? "aucune"}`,
+  )
+  .join("\n")}
+
+Conseil : traitez d'abord les dossiers de bourse, car les pièces justificatives prennent du temps. Gardez une heure fixe le matin pour les relances.`,
       suggestions: [
-        "Rédige la relance pour Digital Future Lab",
-        "Prépare l'entretien Vibecro",
-        "Analyse l'offre de Yango Tech",
+        "Rédige une lettre pour Vibecro",
+        "Prépare l'entretien EPFL",
+        "Quelle est ma prochaine relance ?",
       ],
     };
   }
 
   return {
-    content: generalReply(context),
+    content: `Je ne suis pas sûr de comprendre. Essayez l'une de ces questions :`,
     suggestions: [
-      "Rédige une lettre pour Digital Future Lab",
-      "Prépare mon entretien Vibecro",
-      "Analyse la bourse EPFL",
+      "Rédige une lettre pour Vibecro",
+      "Prépare l'entretien EPFL",
+      "Analyse l'offre de l'EPFL",
+      "Quelle est ma prochaine relance ?",
     ],
   };
 }
