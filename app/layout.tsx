@@ -1,0 +1,38 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Kandid — Suivi de candidatures et de bourses",
+  description:
+    "Kandid réunit vos candidatures d'emploi, de bourse et de programme dans un seul tableau de bord, avec un assistant IA pour vos lettres et vos entretiens.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#05060a",
+  width: "device-width",
+  initialScale: 1,
+};
+
+const themeScript = `
+try {
+  var raw = localStorage.getItem('kantchi.preferences.v1');
+  var prefs = raw ? JSON.parse(raw) : null;
+  document.documentElement.dataset.theme = prefs && prefs.theme === 'light' ? 'light' : 'dark';
+} catch (error) {
+  document.documentElement.dataset.theme = 'dark';
+}
+`;
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="fr" data-theme="dark" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
