@@ -1,0 +1,1150 @@
+/* ==================================================================
+   Kandid — Bureau clair : panneau de détail, indicateurs, bas de page,
+   carte pointillée, pages secondaires et responsive.
+   ================================================================== */
+
+/* --------------------------- Carte pointillée ----------------------- */
+
+.wm {
+  position: relative;
+  width: 100%;
+}
+
+.wm svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.wm-plane {
+  position: absolute;
+  left: 57%;
+  top: 19.5%;
+  display: inline-flex;
+  color: #c6f03c;
+  transform: translate(-50%, -50%) rotate(22deg);
+  filter: drop-shadow(0 0 8px rgba(198, 240, 60, 0.35));
+  pointer-events: none;
+}
+
+.wm-plane.is-side {
+  left: 56%;
+  top: 18%;
+  filter: none;
+}
+
+.wm-label {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: #f6faf5;
+  paint-order: stroke;
+  stroke: #1b2c24;
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+/* --------------------------- Panneau détail ------------------------- */
+
+.app-shell .kd-detail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0;
+  padding: 24px 24px 22px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #253b31 0%, #1b2c24 52%, #14211b 100%);
+  color: #f2f7f1;
+  box-shadow:
+    0 28px 54px -30px rgba(9, 26, 17, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.app-shell .kd-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.app-shell .kd-dh-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.app-shell .kd-dh-col.right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.app-shell .kd-hk {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(232, 242, 233, 0.6);
+  line-height: 1.4;
+}
+
+.app-shell .kd-dh-col strong {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.app-shell .kd-dh-col small {
+  font-size: 11px;
+  color: rgba(232, 242, 233, 0.56);
+  line-height: 1.35;
+}
+
+.app-shell .kd-dh-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding-top: 17px;
+  text-align: center;
+}
+
+.app-shell .kd-detail-type {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #c6f03c;
+  line-height: 1.4;
+}
+
+.app-shell .kd-dh-mid small {
+  max-width: 108px;
+  font-size: 10.5px;
+  color: rgba(232, 242, 233, 0.6);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .kd-detail-app {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px 9px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.app-shell .kd-detail-app .kd-org-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  font-size: 10.5px;
+  background: rgba(122, 122, 255, 0.28);
+  color: #cfd0ff;
+}
+
+.app-shell .kd-detail-app .kd-org-logo.bourse {
+  background: rgba(160, 110, 255, 0.3);
+  color: #e3d4ff;
+}
+
+.app-shell .kd-detail-app .kd-org-logo.programme {
+  background: rgba(198, 240, 60, 0.22);
+  color: #dcf77e;
+}
+
+.app-shell .kd-detail-app > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.app-shell .kd-detail-app strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .kd-detail-app small {
+  font-size: 11px;
+  color: rgba(232, 242, 233, 0.62);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .kd-map {
+  position: relative;
+  margin: 2px -2px 0;
+}
+
+.app-shell .kd-detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.app-shell .kd-status-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 2px;
+  margin-left: -6px;
+}
+
+.app-shell .kd-status-tabs button {
+  height: 32px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(236, 244, 237, 0.78);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease;
+}
+
+.app-shell .kd-status-tabs button:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+.app-shell .kd-status-tabs button.active {
+  background: #c6f03c;
+  color: #14210f;
+  font-weight: 800;
+  box-shadow: 0 10px 20px -12px rgba(198, 240, 60, 0.7);
+}
+
+.app-shell .kd-detail-error {
+  font-size: 11.5px;
+  color: #ffb3bd;
+}
+
+.app-shell .kd-detail-track {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.app-shell .kd-detail-track-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.app-shell .kd-detail-track-value {
+  font-size: 11px;
+  font-weight: 700;
+  color: #c6f03c;
+  white-space: nowrap;
+}
+
+.app-shell .kd-detail-track-value.late {
+  color: #ffcf8a;
+}
+
+.app-shell .kd-track {
+  position: relative;
+  height: 22px;
+  margin: 0 12px;
+}
+
+.app-shell .kd-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-50%);
+}
+
+.app-shell .kd-track-fill {
+  position: absolute;
+  left: 10%;
+  top: 50%;
+  height: 3px;
+  border-radius: 999px;
+  background: #c6f03c;
+  transform: translateY(-50%);
+}
+
+.app-shell .kd-track-handle {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #c6f03c;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 0 4px rgba(198, 240, 60, 0.18),
+    0 6px 12px -4px rgba(0, 0, 0, 0.45);
+}
+
+.app-shell .kd-track-handle.start {
+  left: 10%;
+}
+
+.app-shell .kd-track-handle.end.late {
+  background: #ffcf8a;
+  box-shadow:
+    0 0 0 4px rgba(255, 207, 138, 0.18),
+    0 6px 12px -4px rgba(0, 0, 0, 0.45);
+}
+
+.app-shell .kd-track-labels {
+  position: relative;
+  height: 15px;
+  margin: 0 12px;
+}
+
+.app-shell .kd-track-labels span {
+  position: absolute;
+  top: 0;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(232, 242, 233, 0.62);
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.app-shell .kd-track-labels .start {
+  left: 10%;
+  transform: translateX(-38%);
+}
+
+.app-shell .kd-track-labels .end {
+  color: #c6f03c;
+  transform: translateX(-50%);
+}
+
+.app-shell .kd-detail-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+  margin-top: auto;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #c6f03c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.app-shell .kd-detail-link:hover {
+  background: #c6f03c;
+  color: #14210f;
+}
+
+/* ------------------------------ Vide -------------------------------- */
+
+.app-shell .kd-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 46px 24px;
+  text-align: center;
+}
+
+.app-shell .kd-empty strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: #17261e;
+}
+
+.app-shell .kd-empty p {
+  max-width: 360px;
+  font-size: 12.5px;
+  color: #7b8c81;
+}
+
+/* ------------------------------ Indicateurs ------------------------- */
+
+.app-shell .kd-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.app-shell .kd-kpi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 19px;
+  border-radius: 24px;
+  background: #ffffff;
+  border: 1px solid rgba(227, 235, 228, 0.75);
+  box-shadow: 0 18px 40px -30px rgba(20, 45, 30, 0.4);
+}
+
+.app-shell .kd-kpi-ico {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 15px;
+}
+
+.app-shell .kd-kpi.blue .kd-kpi-ico {
+  background: #2b2bf2;
+  color: #ffffff;
+  box-shadow: 0 10px 20px -10px rgba(43, 43, 242, 0.6);
+}
+
+.app-shell .kd-kpi.mint .kd-kpi-ico {
+  background: #d9f4e6;
+  color: #0e7a55;
+}
+
+.app-shell .kd-kpi.violet .kd-kpi-ico {
+  background: #8b4ff5;
+  color: #ffffff;
+  box-shadow: 0 10px 20px -10px rgba(139, 79, 245, 0.55);
+}
+
+.app-shell .kd-kpi.lime .kd-kpi-ico {
+  background: #e8f7bd;
+  color: #4c660d;
+}
+
+.app-shell .kd-kpi-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.app-shell .kd-kpi-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7b8c81;
+}
+
+.app-shell .kd-kpi-value {
+  margin-top: 2px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #17261e;
+}
+
+.app-shell .kd-kpi-value i {
+  margin-left: 2px;
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 700;
+  color: #7b8c81;
+}
+
+.app-shell .kd-kpi-body small {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: #7b8c81;
+}
+
+/* --------------------------- Bas de page ---------------------------- */
+
+.app-shell .kd-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 4px;
+}
+
+.app-shell .glass,
+.app-shell .table-card,
+.app-shell .glass.card-block {
+  background: #ffffff;
+  border: 1px solid rgba(227, 235, 228, 0.8);
+  border-radius: 24px;
+  color: #17261e;
+  box-shadow: 0 18px 40px -30px rgba(20, 45, 30, 0.38);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.app-shell .glass-hover:hover {
+  border-color: #c9d9cc;
+}
+
+.app-shell .card-block {
+  padding: 22px 24px;
+}
+
+.app-shell .card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.app-shell .card-head h3 {
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #17261e;
+}
+
+.app-shell .card-head p {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #7b8c81;
+}
+
+.app-shell .chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #5c6f63;
+}
+
+.app-shell .chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.app-shell .chart-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.app-shell .chart-grid i {
+  background: rgba(23, 38, 30, 0.08);
+}
+
+.app-shell .chart-y,
+.app-shell .bar-month {
+  color: #819386;
+}
+
+.app-shell .bar-seg.emploi {
+  background: linear-gradient(180deg, #8c8cff 0%, #4b4bf3 100%);
+}
+
+.app-shell .bar-seg.bourse {
+  background: linear-gradient(180deg, #b58bff 0%, #8b4ff5 100%);
+}
+
+.app-shell .bar-seg.programme {
+  background: linear-gradient(180deg, #d6f65e 0%, #b6e22c 100%);
+}
+
+.app-shell .bar-tip {
+  background: #1c2d25;
+  border-color: #1c2d25;
+  color: #ffffff;
+}
+
+.app-shell .chart-foot {
+  border-color: #e9f0e9;
+  color: #7b8c81;
+}
+
+.app-shell .chart-foot b {
+  color: #17261e;
+}
+
+.app-shell .mini-item {
+  border-color: #edf2ed;
+}
+
+.app-shell .mini-item .when {
+  background: #f2f7f1;
+  border: 1px solid #e3ebe4;
+  border-radius: 11px;
+  color: #17261e;
+}
+
+.app-shell .mini-item .when b {
+  color: #17261e;
+}
+
+.app-shell .mini-item .when small {
+  color: #7b8c81;
+}
+
+.app-shell .mini-item .when.urgent {
+  background: #fff0e2;
+  border-color: #ffd4b2;
+}
+
+.app-shell .mini-item .when.urgent b {
+  color: #c2410c;
+}
+
+.app-shell .mini-item .body strong {
+  color: #17261e;
+  font-weight: 600;
+}
+
+.app-shell .mini-item .body small {
+  color: #7b8c81;
+}
+
+.app-shell .mini-item .days {
+  color: #7b8c81;
+  font-size: 11.5px;
+}
+
+.app-shell .mini-item .days.urgent {
+  color: #c2410c;
+}
+
+/* ------------------- Pages secondaires (thème clair) ---------------- */
+
+.app-shell .page-head {
+  margin-bottom: 14px;
+}
+
+.app-shell .page-head h2 {
+  color: #17261e;
+  font-weight: 800;
+}
+
+.app-shell .page-head p {
+  color: #7b8c81;
+  font-size: 13px;
+}
+
+.app-shell .btn {
+  border: 1px solid #dbe6dc;
+  background: #ffffff;
+  color: #2c4438;
+  font-weight: 600;
+}
+
+.app-shell .btn:hover {
+  background: #f6faf5;
+  border-color: #c9d9cc;
+}
+
+.app-shell .btn-primary {
+  background: linear-gradient(180deg, #cff558 0%, #bfe830 100%);
+  border-color: transparent;
+  color: #14210f;
+  font-weight: 800;
+}
+
+.app-shell .btn-primary:hover {
+  background: linear-gradient(180deg, #d6f96a 0%, #c4ec38 100%);
+}
+
+.app-shell .btn-ghost {
+  background: #ffffff;
+  border: 1px solid #dbe6dc;
+  color: #2c4438;
+}
+
+.app-shell .btn-ghost:hover {
+  background: #f0f6ef;
+  border-color: #c9d9cc;
+}
+
+.app-shell .btn-danger {
+  background: #ffe9ec;
+  border-color: #ffcbd3;
+  color: #b42f47;
+}
+
+.app-shell .input,
+.app-shell .select,
+.app-shell .textarea {
+  background: #f2f7f1;
+  border: 1px solid #dfe9e0;
+  color: #17261e;
+}
+
+.app-shell .input::placeholder,
+.app-shell .textarea::placeholder {
+  color: #819386;
+}
+
+.app-shell .input:focus,
+.app-shell .select:focus,
+.app-shell .textarea:focus {
+  background: #ffffff;
+  border-color: #a9cf3a;
+  box-shadow: 0 0 0 3px rgba(198, 240, 60, 0.28);
+}
+
+.app-shell .search {
+  background: #f2f7f1;
+  border: 1px solid #dfe9e0;
+  border-radius: 999px;
+}
+
+.app-shell .search .input {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  height: 36px;
+}
+
+.app-shell .search svg {
+  color: #5c7165;
+}
+
+.app-shell .segmented {
+  background: var(--k-field);
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+
+.app-shell .segmented button {
+  border-radius: 999px;
+  color: #3c5247;
+  font-weight: 700;
+}
+
+.app-shell .segmented button.active {
+  background: #1c2d25;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.app-shell .chip {
+  background: #ffffff;
+  border: 1px solid #dfe9e0;
+  color: #3c5247;
+  font-weight: 600;
+}
+
+.app-shell .chip:hover {
+  color: #17261e;
+  border-color: #c9d9cc;
+}
+
+.app-shell .chip.active {
+  background: #1c2d25;
+  border-color: #1c2d25;
+  color: #ffffff;
+}
+
+.app-shell .chip.active .n {
+  color: #c6f03c;
+}
+
+.app-shell .table-card {
+  overflow: hidden;
+}
+
+.app-shell .app-table thead th {
+  background: #f6faf5;
+  color: #7b8c81;
+  border-bottom: 1px solid #e6eee7;
+}
+
+.app-shell .app-table tbody td {
+  border-color: #edf2ed;
+  color: #2c4438;
+}
+
+.app-shell .app-table tbody tr:hover {
+  background: #f8fbf6;
+}
+
+.app-shell .org-cell strong {
+  color: #17261e;
+}
+
+.app-shell .date-cell {
+  color: #2c4438;
+}
+
+.app-shell .date-cell.urgent {
+  color: #c2410c;
+}
+
+.app-shell .kanban-col {
+  background: #ffffff;
+  border: 1px solid #e3ebe4;
+  border-radius: 20px;
+}
+
+.app-shell .kanban-card {
+  background: #f6faf5;
+  border: 1px solid #e3ebe4;
+  border-radius: 14px;
+  color: #17261e;
+}
+
+.app-shell .kanban-card:hover {
+  background: #ffffff;
+  border-color: #c9d9cc;
+}
+
+/* ------------------------------ Responsive -------------------------- */
+
+@media (max-width: 1400px) {
+  .app-shell {
+    padding: 24px 24px 18px;
+  }
+  .app-shell .kd-frame {
+    min-height: calc(100vh - 42px);
+    border-radius: 28px;
+  }
+  .app-shell .sidebar {
+    width: 248px;
+    height: calc(100vh - 42px);
+    top: 20px;
+    border-radius: 26px;
+  }
+  .app-shell .topbar {
+    padding: 24px 26px 0;
+  }
+  .app-shell .topbar-min {
+    padding: 20px 26px 8px;
+  }
+  .app-shell .content {
+    padding: 6px 26px 28px;
+  }
+  .app-shell .kd-ticket {
+    grid-template-columns: minmax(0, 1.5fr) 76px minmax(0, 1.05fr) 84px 82px;
+    column-gap: 8px;
+    min-height: 104px;
+    padding: 15px 14px;
+  }
+  .app-shell .kd-grid {
+    grid-template-columns: minmax(0, 1.82fr) minmax(300px, 0.92fr);
+    gap: 16px;
+  }
+  .app-shell .kd-detail {
+    padding: 22px 20px 20px;
+  }
+  .app-shell .kd-kpis {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .app-shell .kd-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-shell .kd-ticket {
+    grid-template-columns: minmax(0, 1.45fr) 84px minmax(0, 1.2fr) 94px 92px;
+    column-gap: 10px;
+    padding: 16px 22px;
+  }
+  .app-shell .kd-detail {
+    padding: 24px 24px 22px;
+  }
+  .app-shell .kd-detail .kd-map {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+  .app-shell .kd-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app-shell .kd-lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    padding: 10px 10px 16px;
+  }
+  .app-shell .kd-frame {
+    display: block;
+    min-height: calc(100vh - 26px);
+    border-radius: 24px;
+  }
+  .app-shell .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 286px;
+    height: 100dvh;
+    min-height: 0;
+    border-radius: 0 26px 26px 0;
+    padding-top: 20px;
+    transform: translateX(-106%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 50;
+  }
+  .app-shell .sidebar.open {
+    transform: translateX(0);
+  }
+  .app-shell .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgba(8, 22, 14, 0.5);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  .app-shell .side-close {
+    display: inline-grid;
+  }
+  .app-shell .topbar .hamburger {
+    display: inline-grid;
+    flex: none;
+  }
+  .app-shell .side-nav .side-link.active {
+    margin-right: 14px;
+    border-radius: 999px;
+  }
+  .app-shell .side-nav .side-link.active::before,
+  .app-shell .side-nav .side-link.active::after {
+    display: none;
+  }
+  .app-shell .topbar {
+    padding: 16px 16px 0;
+  }
+  .app-shell .topbar-min {
+    justify-content: flex-start;
+    padding: 14px 14px 6px;
+  }
+  .app-shell .topbar-min .topbar-title {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+  .app-shell .topbar-min .crumb {
+    display: none;
+  }
+  .app-shell .topbar h1 {
+    font-size: 17px;
+  }
+  .app-shell .topbar-bell {
+    display: none;
+  }
+  .app-shell .profile-select .who {
+    display: none;
+  }
+  .app-shell .profile-select .select-trigger {
+    height: 42px;
+    padding: 0 11px 0 5px;
+  }
+  .app-shell .profile-select .select-trigger .avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 11px;
+  }
+  .app-shell .content {
+    padding: 10px 14px 26px;
+    gap: 12px;
+  }
+  .app-shell .kd-filter {
+    border-radius: 22px;
+    padding: 14px;
+  }
+  .app-shell .kd-ticket-book,
+  .app-shell .kd-detail {
+    border-radius: 22px;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell .kd-filter-row {
+    flex-wrap: wrap;
+  }
+  .app-shell .kd-field {
+    flex: 1 1 100%;
+    height: 44px;
+    padding: 0 15px;
+  }
+  .app-shell .kd-pill-info {
+    flex: 1 1 0;
+    justify-content: center;
+    height: 42px;
+    padding: 0 12px;
+    font-size: 10.5px;
+  }
+  .app-shell .kd-filter-row-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .app-shell .kd-tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .app-shell .kd-tabs button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 10.5px;
+  }
+  .app-shell .kd-filter-actions {
+    width: 100%;
+    gap: 8px;
+  }
+  .app-shell .kd-pill-action {
+    flex: 1 1 0;
+    justify-content: center;
+    height: 44px;
+    padding: 0 10px;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+  }
+  .app-shell .kd-cta {
+    flex: 1.15 1 0;
+    justify-content: center;
+    height: 44px;
+    padding: 0 12px;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+  }
+  .app-shell .kd-results-head {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .app-shell .kd-results-title {
+    font-size: 14px;
+  }
+  .app-shell .kd-results-tools {
+    width: 100%;
+    gap: 8px;
+  }
+  .app-shell .kd-tool-btn {
+    flex: 1 1 0;
+    justify-content: center;
+    height: 40px;
+    padding: 0 10px;
+    font-size: 10.5px;
+  }
+  .app-shell .kd-sort {
+    flex: 1 1 0;
+    justify-content: center;
+    height: 40px;
+    padding: 0 12px;
+    font-size: 10.5px;
+  }
+  .app-shell .kd-sort > span {
+    display: none;
+  }
+  .app-shell .kd-ticket {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "org end"
+      "mid mid"
+      "sent deadline";
+    align-items: start;
+    row-gap: 12px;
+    column-gap: 10px;
+    min-height: 0;
+    padding: 16px 16px 18px;
+  }
+  .app-shell .kd-org-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    font-size: 11.5px;
+  }
+  .app-shell .kd-ticket-org-text strong {
+    font-size: 13px;
+  }
+  .app-shell .kd-ticket-mid {
+    gap: 3px;
+  }
+  .app-shell .kd-ticket-when strong {
+    font-size: 16px;
+  }
+  .app-shell .kd-ticket-end {
+    align-self: center;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .app-shell .kd-ticket-follow {
+    align-items: flex-end;
+  }
+  .app-shell .kd-ticket-follow strong {
+    font-size: 12.5px;
+  }
+  .app-shell .kd-when-sent,
+  .app-shell .kd-when-deadline {
+    padding-top: 2px;
+  }
+  .app-shell .kd-detail {
+    gap: 13px;
+    padding: 20px 18px 18px;
+  }
+  .app-shell .kd-dh-col strong {
+    font-size: 23px;
+  }
+  .app-shell .kd-kpis {
+    gap: 10px;
+  }
+  .app-shell .kd-kpi {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 12px;
+    border-radius: 20px;
+  }
+  .app-shell .kd-kpi-ico {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    margin-top: 2px;
+  }
+  .app-shell .kd-kpi-label {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+  .app-shell .kd-kpi-value {
+    font-size: 22px;
+  }
+  .app-shell .kd-kpi-body small {
+    font-size: 10.5px;
+  }
+  .app-shell .card-block {
+    padding: 18px 16px;
+  }
+}
