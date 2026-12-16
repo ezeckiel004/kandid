@@ -53,8 +53,8 @@ const SERVICES = [
 const CASES = [
   {
     image:
-      "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&q=80&auto=format&fit=crop&h=800",
-    alt: "Équipe de jeunes professionnels au travail",
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&q=80&auto=format&fit=crop&h=800",
+    alt: "Bureau moderne et lumineux",
     tag: "Emploi",
     title: "Postes à distance et stages",
     text: "Gardez le contact, le lieu, le salaire et la prochaine relance au même endroit.",
@@ -172,8 +172,8 @@ export default function HomePage() {
             <div className="lp-hero-grid">
               <div className="lp-photo">
                 <Image
-                  src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&q=80&auto=format&fit=crop&h=900"
-                  alt="Bureau moderne et lumineux"
+                  src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&q=80&auto=format&fit=crop&h=900"
+                  alt="Équipe de jeunes professionnels au travail"
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 40vw"
