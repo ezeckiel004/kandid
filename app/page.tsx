@@ -3,6 +3,11 @@ import {
   ArrowRight,
   BarChart3,
   BellRing,
+  Briefcase,
+  Check,
+  ChevronDown,
+  Cpu,
+  GraduationCap,
   Layers,
   Sparkles,
   ShieldCheck,
@@ -34,6 +39,68 @@ const BENEFITS = [
   },
 ];
 
+const STEPS = [
+  {
+    num: "01",
+    title: "Ajoutez la candidature",
+    text: "Poste, bourse ou programme : entrez le titre, l'organisme et la date limite. Tout reste enregistré dans votre navigateur.",
+  },
+  {
+    num: "02",
+    title: "Suivez l'avancement",
+    text: "Déplacez chaque dossier dans le kanban, de « à préparer » à « réponse ». Les relances arrivent au bon moment.",
+  },
+  {
+    num: "03",
+    title: "Préparez avec l'assistant",
+    text: "Demandez une lettre, une analyse d'offre ou une simulation d'entretien. L'assistant répond tout de suite.",
+  },
+];
+
+const TYPES = [
+  {
+    icon: Briefcase,
+    title: "Emplois",
+    text: "CDI, stage, alternance ou poste à distance. Gardez le contact, le lieu et la prochaine relance au même endroit.",
+  },
+  {
+    icon: GraduationCap,
+    title: "Bourses",
+    text: "Bourses en Suisse, en Suède ou ailleurs. Suivez les pièces à fournir et la date limite sans rien manquer.",
+  },
+  {
+    icon: Cpu,
+    title: "Programmes d'IA",
+    text: "Formations, fellowships et programmes de recherche. Comparez les échéances avant de rédiger.",
+  },
+];
+
+const AI_POINTS = [
+  "Lettre de motivation adaptée à l'offre",
+  "Analyse des points forts et des manques",
+  "Questions d'entretien et réponses types",
+  "Message de relance après deux semaines",
+];
+
+const FAQ = [
+  {
+    q: "Où sont stockées mes données ?",
+    a: "Dans le stockage local de votre navigateur (localStorage). Rien n'est envoyé à un serveur et rien n'est partagé.",
+  },
+  {
+    q: "L'assistant IA utilise-t-il une vraie IA ?",
+    a: "Non. Cette démonstration reproduit des réponses par règles. Aucune clé API n'est nécessaire.",
+  },
+  {
+    q: "Puis-je utiliser Kandid sur mon téléphone ?",
+    a: "Oui. L'interface s'adapte aux écrans dès 390 px de large, en thème sombre ou clair.",
+  },
+  {
+    q: "Comment retrouver la démonstration ?",
+    a: "À la première ouverture, 14 candidatures d'exemple sont chargées. La page Paramètres permet de revenir à cette démo à tout moment.",
+  },
+];
+
 export default function HomePage() {
   return (
     <div className="page">
@@ -42,8 +109,9 @@ export default function HomePage() {
           <Logo />
           <nav className="nav-links" aria-label="Navigation du site">
             <a href="#benefices">Bénéfices</a>
-            <a href="#apercu">Aperçu</a>
-            <Link href="/connexion">Connexion</Link>
+            <a href="#etapes">Étapes</a>
+            <a href="#assistant">Assistant IA</a>
+            <a href="#faq">FAQ</a>
           </nav>
           <div className="nav-actions">
             <Link href="/connexion" className="btn btn-ghost btn-sm">
@@ -77,9 +145,9 @@ export default function HomePage() {
 
               <Reveal delay={0.12}>
                 <p className="hero-sub">
-                  Kantchi postule à des postes de développeur et à des bourses en Suisse, en Suède et
-                  dans des programmes d&apos;IA. Kandid garde chaque dossier en ordre, du premier
-                  envoi jusqu&apos;à la réponse.
+                  Vous postulez à des postes de développeur, à des bourses en Suisse et en Suède et à
+                  des programmes d&apos;IA. Kandid garde chaque dossier en ordre, du premier envoi
+                  jusqu&apos;à la réponse.
                 </p>
               </Reveal>
 
@@ -142,6 +210,132 @@ export default function HomePage() {
                   </Reveal>
                 );
               })}
+            </div>
+          </div>
+        </section>
+
+        <section className="section" id="types" style={{ paddingTop: 0 }}>
+          <div className="container">
+            <Reveal className="section-head">
+              <span className="eyebrow">
+                <span className="dot" />
+                Un seul suivi
+              </span>
+              <h2>Emplois, bourses, programmes : même méthode.</h2>
+              <p>
+                Chaque type de candidature a ses dates et ses pièces. Kandid les traite avec la même
+                rigueur.
+              </p>
+            </Reveal>
+
+            <div className="types-grid">
+              {TYPES.map((type, index) => {
+                const Icon = type.icon;
+                return (
+                  <Reveal key={type.title} delay={index * 0.06} className="glass glass-hover type-card">
+                    <span className="benefit-icon">
+                      <Icon size={18} strokeWidth={1.9} />
+                    </span>
+                    <h3>{type.title}</h3>
+                    <p>{type.text}</p>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section className="section" id="etapes" style={{ paddingTop: 0 }}>
+          <div className="container">
+            <Reveal className="section-head">
+              <span className="eyebrow">
+                <span className="dot" />
+                Trois étapes
+              </span>
+              <h2>De l&apos;offre repérée à la réponse, sans rien oublier.</h2>
+              <p>Pas de configuration compliquée : ouvrez le tableau de bord et commencez.</p>
+            </Reveal>
+
+            <div className="steps">
+              {STEPS.map((step, index) => (
+                <Reveal key={step.num} delay={index * 0.06} className="glass glass-hover step">
+                  <span className="step-num">{step.num}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="section" id="assistant" style={{ paddingTop: 0 }}>
+          <div className="container ai-grid">
+            <Reveal>
+              <span className="eyebrow">
+                <span className="dot" />
+                Assistant intégré
+              </span>
+              <h2 style={{ fontSize: "clamp(1.7rem, 3.2vw, 2.3rem)", marginTop: 12 }}>
+                Un coup de main pour chaque message.
+              </h2>
+              <p className="muted" style={{ marginTop: 12, fontSize: 15 }}>
+                Décrivez l&apos;offre ou choisissez une action. L&apos;assistant prépare une base
+                que vous pouvez copier et adapter.
+              </p>
+              <ul className="ai-list">
+                {AI_POINTS.map((point) => (
+                  <li key={point}>
+                    <Check size={15} strokeWidth={2.4} />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+
+            <Reveal delay={0.1} y={18}>
+              <div className="glass halo ai-demo">
+                <div className="ai-bubble user">
+                  <strong>Vous</strong>
+                  Rédige une lettre courte pour un poste de développeur frontend à distance.
+                </div>
+                <div className="ai-bubble">
+                  <strong>Kandid</strong>
+                  Madame, Monsieur, votre offre de développeur frontend à distance correspond à mon
+                  expérience en React et TypeScript. J&apos;ai livré plusieurs interfaces
+                  accessibles et je travaille facilement avec une équipe répartie. Je serais ravi
+                  d&apos;échanger sur votre projet.
+                </div>
+                <div className="ai-bubble user">
+                  <strong>Vous</strong>
+                  Quelles questions préparer pour l&apos;entretien ?
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        <section className="section" id="faq" style={{ paddingTop: 0 }}>
+          <div className="container">
+            <Reveal className="section-head">
+              <span className="eyebrow">
+                <span className="dot" />
+                Questions fréquentes
+              </span>
+              <h2>Ce qu&apos;il faut savoir avant de commencer.</h2>
+            </Reveal>
+
+            <div className="faq-grid">
+              {FAQ.map((item, index) => (
+                <Reveal key={item.q} delay={index * 0.05}>
+                  <details className="faq-item">
+                    <summary>
+                      {item.q}
+                      <ChevronDown size={16} />
+                    </summary>
+                    <p>{item.a}</p>
+                  </details>
+                </Reveal>
+              ))}
             </div>
           </div>
         </section>
