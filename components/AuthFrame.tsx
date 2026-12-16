@@ -91,7 +91,7 @@ export function AuthFrame({
                 </defs>
                 <text>
                   <textPath href="#authx-circle" startOffset="0">
-                    KANDID · SUIVI DE CANDIDATURES · EMPLOIS · BOURSES ·
+                    KANDID · SUIVI · CANDIDATURES · BOURSES ·
                   </textPath>
                 </text>
               </svg>

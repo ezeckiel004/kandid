@@ -25,6 +25,7 @@
 .authx-poster {
   position: relative;
   overflow: hidden;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: clamp(14px, 2.4vh, 26px);
@@ -274,9 +275,9 @@
 
 .authx-stamp svg text {
   font-family: var(--font-mono);
-  font-size: 9.4px;
+  font-size: 9.6px;
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.1px;
   fill: #0e1406;
 }
 
@@ -386,6 +387,7 @@
 
 .authx-main {
   position: relative;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   padding: 26px clamp(26px, 4.4vw, 64px) 22px;
@@ -799,18 +801,17 @@
 
 @media (max-width: 980px) {
   .authx {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .authx-poster {
     border-right: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.09);
     padding: 18px 20px 0;
     gap: 12px;
-    overflow: visible;
+    overflow: hidden;
+    min-width: 0;
+    max-width: 100vw;
     background-size: 84px 84px;
-  }
-  .authx-poster-top .brand {
-    font-size: 22px;
   }
   .authx-title {
     font-size: clamp(2rem, 8.6vw, 2.6rem);
@@ -841,6 +842,9 @@
   .authx-main {
     padding: 18px 20px 22px;
     min-height: 0;
+    min-width: 0;
+    max-width: 100vw;
+    overflow: hidden;
   }
   .authx-main-top {
     min-height: 30px;
