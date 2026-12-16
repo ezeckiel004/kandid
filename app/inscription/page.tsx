@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { AuthFrame } from "@/components/AuthFrame";
-import { Logo } from "@/components/Logo";
 import { storage } from "@/lib/storage";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -54,10 +53,10 @@ export default function InscriptionPage() {
 
   return (
     <AuthFrame
-      sideTitle="Un espace clair pour toutes vos candidatures."
+      mode="inscription"
+      sideTitle={<>Un espace clair pour <em>toutes vos candidatures.</em></>}
       sideText="Emplois, bourses et programmes : suivez chaque dossier et laissez l'assistant vous aider à écrire et à préparer vos entretiens."
     >
-      <Logo href="/" />
       <h1>Créer mon compte</h1>
       <p>Quelques secondes suffisent pour commencer.</p>
 

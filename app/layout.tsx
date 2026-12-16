@@ -8,6 +8,7 @@ import "./landing.css";
 import "./responsive.css";
 import "./redesign.css";
 import "./landing-motion.css";
+import "./auth-editorial.css";
 
 export const metadata: Metadata = {
   title: "Kandid — Suivi de candidatures et de bourses",

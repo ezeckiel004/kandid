@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { AuthFrame } from "@/components/AuthFrame";
-import { Logo } from "@/components/Logo";
 import { storage } from "@/lib/storage";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -44,10 +43,10 @@ export default function ConnexionPage() {
 
   return (
     <AuthFrame
-      sideTitle="Reprenez le fil de vos candidatures."
+      mode="connexion"
+      sideTitle={<>Reprenez le fil de <em>vos candidatures.</em></>}
       sideText="Vos relances, vos entretiens et vos dossiers de bourse vous attendent dans un espace unique, calme et lisible."
     >
-      <Logo href="/" />
       <h1>Se connecter</h1>
       <p>Accédez à votre suivi de candidatures.</p>
 
