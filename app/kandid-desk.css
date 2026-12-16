@@ -1,0 +1,1293 @@
+/* ==================================================================
+   Kandid — Bureau clair (d'après la maquette de référence)
+   Toile vert d'eau, feuille pale, sidebar forêt, cartes blanches,
+   accents lime Kandid.
+   ================================================================== */
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-height: 100vh;
+  padding: 44px 44px 20px;
+  overflow-x: clip;
+  background:
+    radial-gradient(820px 560px at 94% -8%, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 62%),
+    linear-gradient(135deg, #d5e3da 0%, #e4efe7 46%, #d9e6dd 100%);
+  --k-sheet: #f1f6f0;
+  --k-card: #ffffff;
+  --k-field: #e6eee7;
+  --k-ink: #17261e;
+  --k-ink-soft: #3c5247;
+  --k-muted: #7b8c81;
+  --k-line: #e3ebe4;
+  --k-dark: #1c2d25;
+  --k-dark-2: #131f19;
+  --k-lime: #c6f03c;
+  --k-blue: #2b2bf2;
+  --k-violet: #7a3fe0;
+  /* Jetons globaux pour les écrans du tableau de bord */
+  --bg: #eef4ee;
+  --bg-soft: #ffffff;
+  --panel: #ffffff;
+  --panel-strong: #ffffff;
+  --border: #e0e9e1;
+  --border-strong: #cbd9cd;
+  --text: #17261e;
+  --text-soft: #3c5247;
+  --muted: #77897e;
+  --shadow: 0 18px 40px -18px rgba(20, 45, 30, 0.25);
+  --radius: 20px;
+  --radius-sm: 14px;
+  color-scheme: light;
+  color: var(--text);
+}
+
+/* Grand disque lime derrière le coin haut-gauche de la feuille */
+.app-shell::before {
+  content: "";
+  position: absolute;
+  left: -170px;
+  top: -210px;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #ddf76c 0%, #b9e02c 100%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Halo clair en bas à droite */
+.app-shell::after {
+  content: "";
+  position: absolute;
+  right: -140px;
+  bottom: -180px;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0));
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ------------------------------ Feuille ----------------------------- */
+
+.app-shell .kd-frame {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 1460px;
+  min-height: calc(100vh - 64px);
+  margin: 0 auto;
+  background: var(--k-sheet);
+  border-radius: 32px;
+  box-shadow:
+    0 44px 90px -38px rgba(15, 40, 27, 0.45),
+    0 14px 34px -14px rgba(15, 40, 27, 0.14);
+}
+
+/* ------------------------------ Sidebar ----------------------------- */
+
+.app-shell .sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 262px;
+  flex: none;
+  position: sticky;
+  top: 20px;
+  height: calc(100vh - 64px);
+  min-height: 600px;
+  border-radius: 30px;
+  padding: 22px 0 20px;
+  background: linear-gradient(180deg, #263d32 0%, #1b2c24 44%, #131f19 100%);
+  color: #f2f7f1;
+  box-shadow:
+    0 26px 50px -24px rgba(9, 26, 17, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  z-index: 3;
+}
+
+.app-shell .side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  padding: 0 24px;
+  margin-bottom: 2px;
+}
+
+.app-shell .side-head .brand {
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+
+.app-shell .side-head .brand .brand-dot {
+  color: #f2f7f1;
+}
+
+.app-shell .side-close,
+.app-shell .hamburger {
+  display: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  place-items: center;
+  background: #fff;
+  border: 1px solid #e4ede5;
+  color: #2c4438;
+  cursor: pointer;
+}
+
+.app-shell .side-close {
+  width: 30px;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f2f7f1;
+}
+
+.app-shell .side-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 12px 22px 20px;
+  text-align: center;
+}
+
+.app-shell .side-avatar-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  margin-bottom: 10px;
+  background: conic-gradient(
+    from 150deg,
+    #c6f03c 0deg,
+    #c6f03c 250deg,
+    rgba(242, 247, 241, 0.34) 250deg,
+    rgba(242, 247, 241, 0.34) 360deg
+  );
+}
+
+.app-shell .side-avatar {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(160deg, #3d5b49 0%, #1a2b23 78%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  color: #f4f8f2;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.app-shell .side-profile strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f4f8f2;
+  line-height: 1.4;
+}
+
+.app-shell .side-profile small {
+  font-size: 11.5px;
+  color: rgba(228, 240, 230, 0.6);
+  line-height: 1.4;
+}
+
+/* Navigation */
+
+.app-shell .side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 0;
+}
+
+.app-shell .side-nav .side-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  height: 48px;
+  margin-left: 14px;
+  padding: 0 22px 0 17px;
+  border-radius: 999px;
+  color: rgba(238, 246, 238, 0.86);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.app-shell .side-nav .side-link svg {
+  flex: none;
+  color: var(--k-lime);
+}
+
+.app-shell .side-nav .side-link:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+}
+
+.app-shell .side-nav .side-link:hover svg {
+  color: var(--k-lime);
+}
+
+.app-shell .side-nav .side-link .count {
+  margin-left: auto;
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f2f7f1;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.app-shell .side-nav .side-link.active {
+  background: var(--k-sheet);
+  color: #17261e;
+  font-weight: 800;
+  border-radius: 999px 0 0 999px;
+  box-shadow: 0 12px 24px -16px rgba(4, 18, 10, 0.6);
+}
+
+.app-shell .side-nav .side-link.active:hover {
+  background: var(--k-sheet);
+  color: #17261e;
+}
+
+.app-shell .side-nav .side-link.active svg {
+  color: #1b2f24;
+}
+
+.app-shell .side-nav .side-link.active .count {
+  background: var(--k-lime);
+  color: #14210f;
+}
+
+/* Écoinçons concaves : l'onglet actif rejoint la feuille claire */
+.app-shell .side-nav .side-link.active::before,
+.app-shell .side-nav .side-link.active::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 16px;
+  height: 16px;
+  background: var(--k-sheet);
+  pointer-events: none;
+}
+
+.app-shell .side-nav .side-link.active::before {
+  top: -16px;
+  border-top-left-radius: 16px;
+}
+
+.app-shell .side-nav .side-link.active::after {
+  bottom: -16px;
+  border-bottom-left-radius: 16px;
+}
+
+/* Bas de la sidebar */
+
+.app-shell .side-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 24px 0;
+}
+
+.app-shell .side-active-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.app-shell .side-foot-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(198, 240, 60, 0.9);
+}
+
+.app-shell .side-logout {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(240, 247, 240, 0.72);
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.app-shell .side-logout:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.app-shell .side-stack {
+  display: flex;
+  align-items: center;
+}
+
+.app-shell .side-chip {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-left: -11px;
+  border-radius: 50%;
+  border: 2.5px solid #1a2b23;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0;
+  flex: none;
+  background: #cdd0ff;
+  color: #22229c;
+}
+
+.app-shell .side-chip:first-child {
+  margin-left: 0;
+}
+
+.app-shell .side-chip.bourse {
+  background: #e2d1ff;
+  color: #5b2bb5;
+}
+
+.app-shell .side-chip.programme {
+  background: #eaf7c2;
+  color: #3f5a08;
+}
+
+.app-shell .side-chip.more {
+  background: var(--k-lime);
+  color: #14210f;
+  border-color: #16241d;
+}
+
+.app-shell .side-stack-empty {
+  font-size: 11px;
+  color: rgba(228, 240, 230, 0.6);
+}
+
+.app-shell .side-journey {
+  margin: 0 -6px -8px;
+}
+
+/* ------------------------------ Topbar ------------------------------ */
+
+.app-shell .main-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  padding: 0;
+}
+
+.app-shell .topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: auto;
+  padding: 28px 32px 0;
+  background: transparent;
+  border: none;
+  position: static;
+}
+
+.app-shell .topbar-title {
+  min-width: 0;
+}
+
+.app-shell .topbar h1 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #17261e;
+}
+
+.app-shell .topbar .crumb {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: #7b8c81;
+}
+
+.app-shell .topbar-min {
+  justify-content: flex-end;
+  padding: 22px 32px 10px;
+}
+
+.app-shell .topbar-min .topbar-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.app-shell .topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.app-shell .topbar .icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid #e4ede5;
+  color: #2c4438;
+  cursor: pointer;
+  box-shadow: 0 10px 22px -16px rgba(20, 45, 30, 0.4);
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.app-shell .topbar .icon-btn:hover {
+  background: #f6faf5;
+  border-color: #cfdcd1;
+}
+
+.app-shell .profile-select {
+  position: relative;
+}
+
+.app-shell .profile-select .select-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 13px 0 6px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e4ede5;
+  color: #2c4438;
+  cursor: pointer;
+  box-shadow: 0 12px 26px -18px rgba(20, 45, 30, 0.45);
+  transition: border-color 0.18s ease;
+}
+
+.app-shell .profile-select .select-trigger:hover {
+  border-color: #cfdcd1;
+  background: #ffffff;
+}
+
+.app-shell .profile-select .select-trigger .avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #d7f560, #b9e02e);
+  color: #14210f;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.app-shell .profile-select .who {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.app-shell .profile-select .who strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #17261e;
+  white-space: nowrap;
+}
+
+.app-shell .profile-select .who small {
+  font-size: 10.5px;
+  color: #7b8c81;
+  white-space: nowrap;
+}
+
+.app-shell .profile-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 60;
+  min-width: 224px;
+  padding: 8px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e4ede5;
+  box-shadow: 0 26px 54px -20px rgba(20, 45, 30, 0.4);
+}
+
+.app-shell .profile-menu .menu-label {
+  padding: 4px 10px 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7b8c81;
+}
+
+.app-shell .profile-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #2c4438;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-shell .profile-menu button:hover {
+  background: #f0f6ef;
+  color: #17261e;
+}
+
+.app-shell .profile-menu button.selected {
+  background: #eef8d2;
+  color: #1c2d25;
+  font-weight: 700;
+}
+
+.app-shell .profile-menu .sep {
+  height: 1px;
+  margin: 6px 4px;
+  background: #e8efe8;
+}
+
+/* ------------------------------ Contenu ----------------------------- */
+
+.app-shell .content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 8px 32px 32px;
+  max-width: none;
+  min-width: 0;
+}
+
+/* --------------------------- Carte de filtres ----------------------- */
+
+.app-shell .kd-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 26px;
+  background: #ffffff;
+  border: 1px solid rgba(227, 235, 228, 0.75);
+  box-shadow: 0 20px 44px -30px rgba(20, 45, 30, 0.4);
+  max-width: none;
+  margin: 0;
+}
+
+.app-shell .kd-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.app-shell .kd-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--k-field);
+  border: 1.5px solid transparent;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+
+.app-shell .kd-field:focus-within {
+  border-color: #b9d94a;
+  background: #edf4ec;
+}
+
+.app-shell .kd-field svg {
+  flex: none;
+  color: #3c5247;
+}
+
+.app-shell .kd-field input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13.5px;
+  color: #17261e;
+}
+
+.app-shell .kd-field input::placeholder {
+  color: #6f8277;
+}
+
+.app-shell .kd-pill-info {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--k-field);
+  color: #3c5247;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.app-shell .kd-pill-info svg {
+  color: #4f6a5b;
+}
+
+.app-shell .kd-filter-row-bottom {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.app-shell .kd-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--k-field);
+}
+
+.app-shell .kd-tabs button {
+  height: 36px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #3c5247;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.app-shell .kd-tabs button:hover {
+  color: #17261e;
+}
+
+.app-shell .kd-tabs button.active {
+  background: #1c2d25;
+  color: #ffffff;
+  box-shadow: 0 10px 20px -12px rgba(10, 28, 19, 0.7);
+}
+
+.app-shell .kd-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-shell .kd-pill-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 19px;
+  border-radius: 999px;
+  background: var(--k-field);
+  color: #2c4438;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 0.18s ease;
+}
+
+.app-shell .kd-pill-action svg {
+  color: #5b7a12;
+}
+
+.app-shell .kd-pill-action:hover {
+  background: #dce8dd;
+}
+
+.app-shell .kd-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #cff558 0%, #bfe830 100%);
+  color: #14210f;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 14px 26px -14px rgba(120, 160, 20, 0.8);
+  transition:
+    transform 0.18s ease,
+    filter 0.18s ease;
+}
+
+.app-shell .kd-cta:hover {
+  filter: brightness(1.03);
+  transform: translateY(-1px);
+}
+
+/* --------------------------- Tête de liste -------------------------- */
+
+.app-shell .kd-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.app-shell .kd-results-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #1b2c23;
+}
+
+.app-shell .kd-results-title span {
+  margin-left: 4px;
+  color: #6f8277;
+  font-weight: 700;
+}
+
+.app-shell .kd-results-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-shell .kd-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 19px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(227, 235, 228, 0.9);
+  color: #2c4438;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 12px 24px -20px rgba(20, 45, 30, 0.45);
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.app-shell .kd-tool-btn:hover {
+  border-color: #c9d9cc;
+}
+
+.app-shell .kd-tool-btn.active {
+  background: #1c2d25;
+  border-color: #1c2d25;
+  color: #ffffff;
+}
+
+.app-shell .kd-sort {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 42px;
+  padding: 0 14px 0 19px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(227, 235, 228, 0.9);
+  color: #2c4438;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 12px 24px -20px rgba(20, 45, 30, 0.45);
+}
+
+.app-shell .kd-sort > span {
+  color: #7b8c81;
+}
+
+.app-shell .kd-sort select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 100%;
+  padding: 0 20px 0 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #1b2c23;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.app-shell .kd-sort svg {
+  position: absolute;
+  right: 12px;
+  color: #2c4438;
+  pointer-events: none;
+}
+
+/* ------------------------------ Grille ------------------------------ */
+
+.app-shell .kd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.92fr) minmax(312px, 0.9fr);
+  gap: 18px;
+  align-items: stretch;
+  margin-top: 2px;
+}
+
+.app-shell .kd-grid.kd-grid-solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* --------------------------- Carnet de tickets ---------------------- */
+
+.app-shell .kd-ticket-book {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #ffffff;
+  border-radius: 26px;
+  border: 1px solid rgba(227, 235, 228, 0.75);
+  box-shadow: 0 22px 46px -30px rgba(20, 45, 30, 0.42);
+  overflow: hidden;
+}
+
+.app-shell .kd-ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) 84px minmax(0, 1.22fr) 94px 92px;
+  align-items: center;
+  column-gap: 10px;
+  width: 100%;
+  min-height: 108px;
+  padding: 18px 24px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  transition: background 0.18s ease;
+}
+
+.app-shell .kd-ticket:hover {
+  background: #f8fbf6;
+}
+
+.app-shell .kd-ticket:focus-visible {
+  outline: 2px solid #7ea81c;
+  outline-offset: -3px;
+}
+
+.app-shell .kd-ticket.selected {
+  background: linear-gradient(
+    90deg,
+    rgba(198, 240, 60, 0.2) 0%,
+    rgba(198, 240, 60, 0.07) 52%,
+    rgba(198, 240, 60, 0.02) 100%
+  );
+  box-shadow: inset 4px 0 0 #9ccb1e;
+}
+
+/* Séparateurs pointillés + encoches circulaires aux extrémités */
+.app-shell .kd-ticket + .kd-ticket,
+.app-shell .kd-ticket + .kd-ticket-more {
+  border-top: 1.5px dashed #d9e4da;
+}
+
+.app-shell .kd-ticket + .kd-ticket::before,
+.app-shell .kd-ticket + .kd-ticket::after,
+.app-shell .kd-ticket + .kd-ticket-more::before,
+.app-shell .kd-ticket + .kd-ticket-more::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--k-sheet);
+  pointer-events: none;
+}
+
+.app-shell .kd-ticket + .kd-ticket::before,
+.app-shell .kd-ticket + .kd-ticket-more::before {
+  left: -10px;
+}
+
+.app-shell .kd-ticket + .kd-ticket::after,
+.app-shell .kd-ticket + .kd-ticket-more::after {
+  right: -10px;
+}
+
+.app-shell .kd-ticket-more {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #3c5247;
+  background: #ffffff;
+  transition:
+    color 0.18s ease,
+    background 0.18s ease;
+}
+
+.app-shell .kd-ticket-more:hover {
+  color: #17261e;
+  background: #f8fbf6;
+}
+
+/* Contenu d'un ticket */
+
+.app-shell .kd-ticket-org {
+  grid-area: org;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app-shell .kd-org-logo {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 14px;
+  background: #e8e9ff;
+  color: #2b2bf2;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.app-shell .kd-org-logo.bourse {
+  background: #efe6ff;
+  color: #6f36d6;
+}
+
+.app-shell .kd-org-logo.programme {
+  background: #eef7cf;
+  color: #4c660d;
+}
+
+.app-shell .kd-ticket-org-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.app-shell .kd-ticket-org-text strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: #17261e;
+  white-space: normal;
+}
+
+.app-shell .kd-ticket-org-text small {
+  font-size: 11px;
+  color: #7b8c81;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .kd-ticket .kd-k {
+  display: block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a9b90;
+  line-height: 1.3;
+}
+
+.app-shell .kd-ticket-when {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.app-shell .kd-when-sent {
+  grid-area: sent;
+}
+
+.app-shell .kd-when-deadline {
+  grid-area: deadline;
+}
+
+.app-shell .kd-ticket-when strong {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: #17261e;
+  white-space: nowrap;
+}
+
+.app-shell .kd-ticket-when small {
+  font-size: 10.5px;
+  color: #7b8c81;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+
+.app-shell .kd-ticket-when.urgent strong,
+.app-shell .kd-ticket-when.urgent small {
+  color: #c2410c;
+}
+
+.app-shell .kd-ticket-mid {
+  grid-area: mid;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.app-shell .kd-ticket-type {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #3b46c9;
+}
+
+.app-shell .kd-ticket-type.bourse {
+  color: #6f36d6;
+}
+
+.app-shell .kd-ticket-type.programme {
+  color: #5b7a12;
+}
+
+.app-shell .kd-ticket-mid > strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: #17261e;
+}
+
+.app-shell .kd-ticket-end {
+  grid-area: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app-shell .kd-ticket-follow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.app-shell .kd-ticket-follow strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #17261e;
+  white-space: nowrap;
+}
+
+.app-shell .kd-ticket-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #cff558 0%, #bfe830 100%);
+  color: #14210f;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 8px 16px -10px rgba(120, 160, 20, 0.85);
+  transition:
+    filter 0.18s ease,
+    transform 0.18s ease;
+}
+
+.app-shell .kd-ticket:hover .kd-ticket-btn,
+.app-shell .kd-ticket.selected .kd-ticket-btn {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+/* Badges de statut et de type (thème clair) */
+
+.app-shell .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.app-shell .badge i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.app-shell .badge.status-brouillon {
+  color: #566a5e;
+  background: #eef3ee;
+  border-color: #e0e9e1;
+}
+
+.app-shell .badge.status-envoyee {
+  color: #2626c4;
+  background: #e8e9ff;
+  border-color: #d5d6ff;
+}
+
+.app-shell .badge.status-relancee {
+  color: #a1590a;
+  background: #fff0d9;
+  border-color: #ffe0b5;
+}
+
+.app-shell .badge.status-entretien {
+  color: #6a30d4;
+  background: #efe6ff;
+  border-color: #e0d0ff;
+}
+
+.app-shell .badge.status-offre {
+  color: #3f5a08;
+  background: #e6f6b8;
+  border-color: #d3ec92;
+}
+
+.app-shell .badge.status-refus {
+  color: #b42f47;
+  background: #ffe4e8;
+  border-color: #ffcbd3;
+}
+
+.app-shell .badge.type-emploi {
+  color: #2626c4;
+  background: #e8e9ff;
+  border-color: #d5d6ff;
+}
+
+.app-shell .badge.type-bourse {
+  color: #6a30d4;
+  background: #efe6ff;
+  border-color: #e0d0ff;
+}
+
+.app-shell .badge.type-programme {
+  color: #4c660d;
+  background: #eef7cf;
+  border-color: #dcecab;
+}
