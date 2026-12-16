@@ -154,6 +154,19 @@
   background: linear-gradient(180deg, #d6f96a 0%, #c4ec38 100%);
 }
 
+/* Bouton « Nouvelle conversation » de l'assistant */
+.app-shell .chat-head .icon-btn {
+  background: #f2f7f1;
+  border: 1px solid #dfe9e0;
+  color: #2c4438;
+  box-shadow: none;
+}
+
+.app-shell .chat-head .icon-btn:hover {
+  background: #e6eee7;
+  color: #17261e;
+}
+
 /* 9. Paramètres en clair */
 .app-shell .settings-card h3 {
   color: #17261e;
