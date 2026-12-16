@@ -6,6 +6,7 @@ import "./globals.css";
 import "./dashboard.css";
 import "./landing.css";
 import "./responsive.css";
+import "./redesign.css";
 
 export const metadata: Metadata = {
   title: "Kandid — Suivi de candidatures et de bourses",
