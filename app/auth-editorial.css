@@ -857,6 +857,7 @@
     font-size: 22px;
     font-weight: 800;
     letter-spacing: -0.04em;
+    text-transform: none;
     color: #c6f03c;
     line-height: 1;
   }
