@@ -1,6 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowUpRight,
   BarChart3,
   BellRing,
   Briefcase,
@@ -9,33 +11,51 @@ import {
   Cpu,
   GraduationCap,
   Layers,
-  Sparkles,
+  Mail,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { LandingPreview } from "@/components/LandingPreview";
 import { Logo } from "@/components/Logo";
 import { Reveal } from "@/components/Reveal";
 
-const BENEFITS = [
+const TICKER = [
+  "Emplois",
+  "Bourses",
+  "Programmes d'IA",
+  "Stages",
+  "Alternance",
+  "Fellowships",
+  "Postes à distance",
+];
+
+const TYPES = [
   {
-    icon: Layers,
-    title: "Suivi centralisé",
-    text: "Emplois, bourses et programmes dans une seule liste. Filtrez par statut, par type ou par date limite.",
+    image:
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&q=80&auto=format&fit=crop&h=800",
+    alt: "Bureau moderne et lumineux",
+    tag: "Emplois",
+    icon: Briefcase,
+    title: "Emplois",
+    text: "CDI, stage, alternance ou poste à distance. Gardez le contact, le lieu et la prochaine relance au même endroit.",
   },
   {
-    icon: BellRing,
-    title: "Relances au bon moment",
-    text: "Chaque candidature a sa prochaine relance. Le tableau de bord vous montre ce qui arrive cette semaine.",
+    image:
+      "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1200&q=80&auto=format&fit=crop&h=800",
+    alt: "Diplômés qui lancent leurs chapeaux en l'air",
+    tag: "Bourses",
+    icon: GraduationCap,
+    title: "Bourses",
+    text: "Bourses en Suisse, en Suède ou ailleurs. Suivez les pièces à fournir et la date limite sans rien manquer.",
   },
   {
-    icon: Sparkles,
-    title: "Assistant IA",
-    text: "Rédigez une lettre de motivation, préparez un entretien ou analysez une offre en quelques secondes.",
-  },
-  {
-    icon: BarChart3,
-    title: "Statistiques claires",
-    text: "Suivez votre taux de réponse et l'évolution de vos envois sur six mois, sans tableur.",
+    image:
+      "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&q=80&auto=format&fit=crop&h=800",
+    alt: "Carte électronique en gros plan",
+    tag: "Programmes",
+    icon: Cpu,
+    title: "Programmes d'IA",
+    text: "Formations, fellowships et programmes de recherche. Comparez les échéances avant de rédiger.",
   },
 ];
 
@@ -57,29 +77,18 @@ const STEPS = [
   },
 ];
 
-const TYPES = [
-  {
-    icon: Briefcase,
-    title: "Emplois",
-    text: "CDI, stage, alternance ou poste à distance. Gardez le contact, le lieu et la prochaine relance au même endroit.",
-  },
-  {
-    icon: GraduationCap,
-    title: "Bourses",
-    text: "Bourses en Suisse, en Suède ou ailleurs. Suivez les pièces à fournir et la date limite sans rien manquer.",
-  },
-  {
-    icon: Cpu,
-    title: "Programmes d'IA",
-    text: "Formations, fellowships et programmes de recherche. Comparez les échéances avant de rédiger.",
-  },
-];
-
 const AI_POINTS = [
   "Lettre de motivation adaptée à l'offre",
   "Analyse des points forts et des manques",
   "Questions d'entretien et réponses types",
   "Message de relance après deux semaines",
+];
+
+const NUMBERS = [
+  { value: "14", label: "dossiers de démonstration" },
+  { value: "6", label: "statuts de suivi" },
+  { value: "6 mois", label: "d'historique visuel" },
+  { value: "100 %", label: "local, aucun serveur" },
 ];
 
 const FAQ = [
@@ -101,6 +110,8 @@ const FAQ = [
   },
 ];
 
+const BARS = [38, 62, 48, 80, 58, 92];
+
 export default function HomePage() {
   return (
     <div className="page">
@@ -109,6 +120,7 @@ export default function HomePage() {
           <Logo />
           <nav className="nav-links" aria-label="Navigation du site">
             <a href="#benefices">Bénéfices</a>
+            <a href="#types">Types</a>
             <a href="#etapes">Étapes</a>
             <a href="#assistant">Assistant IA</a>
             <a href="#faq">FAQ</a>
@@ -126,6 +138,7 @@ export default function HomePage() {
 
       <main>
         <section className="hero" id="apercu">
+          <div className="hero-glow" aria-hidden="true" />
           <div className="container hero-grid">
             <div>
               <Reveal>
@@ -183,6 +196,17 @@ export default function HomePage() {
           </div>
         </section>
 
+        <div className="ticker" aria-hidden="true">
+          <div className="ticker-track">
+            {[...TICKER, ...TICKER].map((item, index) => (
+              <span key={`${item}-${index}`}>
+                {item}
+                <i />
+              </span>
+            ))}
+          </div>
+        </div>
+
         <section className="section" id="benefices">
           <div className="container">
             <Reveal className="section-head">
@@ -197,19 +221,80 @@ export default function HomePage() {
               </p>
             </Reveal>
 
-            <div className="benefit-grid">
-              {BENEFITS.map((benefit, index) => {
-                const Icon = benefit.icon;
-                return (
-                  <Reveal key={benefit.title} delay={index * 0.06} className="glass glass-hover benefit">
-                    <span className="benefit-icon">
-                      <Icon size={18} strokeWidth={1.9} />
-                    </span>
-                    <h3>{benefit.title}</h3>
-                    <p>{benefit.text}</p>
-                  </Reveal>
-                );
-              })}
+            <div className="bento">
+              <Reveal className="glass glass-hover bento-card bento-wide">
+                <span className="bento-icon">
+                  <Layers size={18} strokeWidth={1.9} />
+                </span>
+                <h3>Suivi centralisé</h3>
+                <p>
+                  Emplois, bourses et programmes dans une seule liste. Filtrez par statut, par type
+                  ou par date limite.
+                </p>
+                <div className="bento-viz">
+                  <div className="bento-row">
+                    <span className="dotc" />
+                    Développeur frontend · à distance
+                    <small>Entretien</small>
+                  </div>
+                  <div className="bento-row">
+                    <span className="dotc violet" />
+                    Bourse ETH Zurich · master
+                    <small>Envoyée</small>
+                  </div>
+                  <div className="bento-row">
+                    <span className="dotc amber" />
+                    Programme IA · KTH Suède
+                    <small>Relance J+3</small>
+                  </div>
+                </div>
+              </Reveal>
+
+              <Reveal delay={0.06} className="glass glass-hover bento-card">
+                <span className="bento-icon emerald">
+                  <BellRing size={18} strokeWidth={1.9} />
+                </span>
+                <h3>Relances au bon moment</h3>
+                <p>
+                  Chaque candidature a sa prochaine relance. Le tableau de bord vous montre ce qui
+                  arrive cette semaine.
+                </p>
+                <div className="bento-chip">
+                  <BellRing size={13} />
+                  Prochaine relance dans 3 jours
+                </div>
+              </Reveal>
+
+              <Reveal delay={0.06} className="glass glass-hover bento-card">
+                <span className="bento-icon violet">
+                  <Sparkles size={18} strokeWidth={1.9} />
+                </span>
+                <h3>Assistant IA</h3>
+                <p>
+                  Rédigez une lettre de motivation, préparez un entretien ou analysez une offre en
+                  quelques secondes.
+                </p>
+                <div className="bento-chip">
+                  <Sparkles size={13} />
+                  Lettre prête en 5 secondes
+                </div>
+              </Reveal>
+
+              <Reveal delay={0.12} className="glass glass-hover bento-card bento-wide">
+                <span className="bento-icon amber">
+                  <BarChart3 size={18} strokeWidth={1.9} />
+                </span>
+                <h3>Statistiques claires</h3>
+                <p>
+                  Suivez votre taux de réponse et l&apos;évolution de vos envois sur six mois, sans
+                  tableur.
+                </p>
+                <div className="bento-bars" aria-hidden="true">
+                  {BARS.map((height, index) => (
+                    <i key={index} style={{ height: `${height}%` }} />
+                  ))}
+                </div>
+              </Reveal>
             </div>
           </div>
         </section>
@@ -232,38 +317,30 @@ export default function HomePage() {
               {TYPES.map((type, index) => {
                 const Icon = type.icon;
                 return (
-                  <Reveal key={type.title} delay={index * 0.06} className="glass glass-hover type-card">
-                    <span className="benefit-icon">
-                      <Icon size={18} strokeWidth={1.9} />
-                    </span>
-                    <h3>{type.title}</h3>
-                    <p>{type.text}</p>
+                  <Reveal key={type.title} delay={index * 0.07} className="glass glass-hover type-card">
+                    <div className="type-media">
+                      <Image
+                        src={type.image}
+                        alt={type.alt}
+                        fill
+                        sizes="(max-width: 720px) 100vw, 33vw"
+                      />
+                      <span className="type-tag">
+                        <Icon size={13} />
+                        {type.tag}
+                      </span>
+                    </div>
+                    <div className="type-body">
+                      <h3>{type.title}</h3>
+                      <p>{type.text}</p>
+                      <Link href="/connexion" className="type-link">
+                        Voir un exemple
+                        <ArrowUpRight size={14} />
+                      </Link>
+                    </div>
                   </Reveal>
                 );
               })}
-            </div>
-          </div>
-        </section>
-
-        <section className="section" id="etapes" style={{ paddingTop: 0 }}>
-          <div className="container">
-            <Reveal className="section-head">
-              <span className="eyebrow">
-                <span className="dot" />
-                Trois étapes
-              </span>
-              <h2>De l&apos;offre repérée à la réponse, sans rien oublier.</h2>
-              <p>Pas de configuration compliquée : ouvrez le tableau de bord et commencez.</p>
-            </Reveal>
-
-            <div className="steps">
-              {STEPS.map((step, index) => (
-                <Reveal key={step.num} delay={index * 0.06} className="glass glass-hover step">
-                  <span className="step-num">{step.num}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                </Reveal>
-              ))}
             </div>
           </div>
         </section>
@@ -293,24 +370,65 @@ export default function HomePage() {
             </Reveal>
 
             <Reveal delay={0.1} y={18}>
-              <div className="glass halo ai-demo">
-                <div className="ai-bubble user">
-                  <strong>Vous</strong>
-                  Rédige une lettre courte pour un poste de développeur frontend à distance.
-                </div>
-                <div className="ai-bubble">
-                  <strong>Kandid</strong>
-                  Madame, Monsieur, votre offre de développeur frontend à distance correspond à mon
-                  expérience en React et TypeScript. J&apos;ai livré plusieurs interfaces
-                  accessibles et je travaille facilement avec une équipe répartie. Je serais ravi
-                  d&apos;échanger sur votre projet.
-                </div>
-                <div className="ai-bubble user">
-                  <strong>Vous</strong>
-                  Quelles questions préparer pour l&apos;entretien ?
+              <div className="ai-demo-wrap">
+                <div className="ai-demo-glow" aria-hidden="true" />
+                <div className="glass halo ai-demo">
+                  <div className="ai-bubble user">
+                    <strong>Vous</strong>
+                    Rédige une lettre courte pour un poste de développeur frontend à distance.
+                  </div>
+                  <div className="ai-bubble">
+                    <strong>Kandid</strong>
+                    Madame, Monsieur, votre offre de développeur frontend à distance correspond à
+                    mon expérience en React et TypeScript. J&apos;ai livré plusieurs interfaces
+                    accessibles et je travaille facilement avec une équipe répartie. Je serais ravi
+                    d&apos;échanger sur votre projet.
+                  </div>
+                  <div className="ai-bubble user">
+                    <strong>Vous</strong>
+                    Quelles questions préparer pour l&apos;entretien ?
+                  </div>
                 </div>
               </div>
             </Reveal>
+          </div>
+        </section>
+
+        <section className="section" style={{ paddingTop: 0 }}>
+          <div className="container">
+            <Reveal>
+              <div className="numbers-band">
+                {NUMBERS.map((item) => (
+                  <div key={item.label} className="number-cell">
+                    <b>{item.value}</b>
+                    <span>{item.label}</span>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        <section className="section" id="etapes" style={{ paddingTop: 0 }}>
+          <div className="container">
+            <Reveal className="section-head">
+              <span className="eyebrow">
+                <span className="dot" />
+                Trois étapes
+              </span>
+              <h2>De l&apos;offre repérée à la réponse, sans rien oublier.</h2>
+              <p>Pas de configuration compliquée : ouvrez le tableau de bord et commencez.</p>
+            </Reveal>
+
+            <div className="steps">
+              {STEPS.map((step, index) => (
+                <Reveal key={step.num} delay={index * 0.07} className="glass glass-hover step">
+                  <span className="step-num">{step.num}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -343,34 +461,32 @@ export default function HomePage() {
         <section className="section" style={{ paddingTop: 0 }}>
           <div className="container">
             <Reveal>
-              <div
-                className="glass halo"
-                style={{
-                  padding: "34px 30px",
-                  display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  gap: 22,
-                  justifyContent: "space-between",
-                }}
-              >
-                <div style={{ maxWidth: 520 }}>
-                  <h2 style={{ fontSize: "clamp(1.4rem, 2.6vw, 1.9rem)" }}>
-                    Prêt à suivre votre prochaine candidature ?
-                  </h2>
-                  <p className="muted" style={{ marginTop: 10, fontSize: 14 }}>
-                    Ouvrez le tableau de bord de démonstration avec 14 dossiers déjà remplis :
-                    emplois à distance, bourses en Suisse et en Suède, programmes d&apos;IA.
+              <div className="cta-banner">
+                <Image
+                  src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1600&q=80&auto=format&fit=crop&h=600"
+                  alt=""
+                  fill
+                  sizes="100vw"
+                />
+                <div className="cta-content">
+                  <span className="pill">
+                    <span className="tag">Démo</span>
+                    14 dossiers prêts à explorer
+                  </span>
+                  <h2>Prêt à suivre votre prochaine candidature ?</h2>
+                  <p>
+                    Ouvrez le tableau de bord de démonstration : emplois à distance, bourses en
+                    Suisse et en Suède, programmes d&apos;IA.
                   </p>
-                </div>
-                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                  <Link href="/connexion" className="btn btn-primary">
-                    Voir le tableau de bord
-                    <ArrowRight size={16} />
-                  </Link>
-                  <Link href="/inscription" className="btn btn-ghost">
-                    Créer un compte
-                  </Link>
+                  <div className="cta-actions">
+                    <Link href="/connexion" className="btn btn-primary">
+                      Voir le tableau de bord
+                      <ArrowRight size={16} />
+                    </Link>
+                    <Link href="/inscription" className="btn btn-ghost">
+                      Créer un compte
+                    </Link>
+                  </div>
                 </div>
               </div>
             </Reveal>
@@ -378,10 +494,53 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="landing-footer">
-        <div className="container" style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "space-between", width: "100%" }}>
-          <span>© 2026 Kandid · Cotonou, Bénin</span>
-          <span>Projet de démonstration · aucune donnée envoyée</span>
+      <footer className="site-footer">
+        <div className="container">
+          <div className="footer-grid">
+            <div className="footer-brand">
+              <Logo />
+              <p>
+                Kandid réunit vos candidatures d&apos;emploi, de bourse et de programme dans un seul
+                espace, avec un assistant pour vos lettres et vos entretiens.
+              </p>
+              <span className="footer-badge">
+                <ShieldCheck size={13} />
+                Données stockées dans votre navigateur
+              </span>
+            </div>
+
+            <div className="footer-col">
+              <h4>Produit</h4>
+              <a href="#benefices">Bénéfices</a>
+              <a href="#types">Types de candidatures</a>
+              <a href="#assistant">Assistant IA</a>
+              <a href="#etapes">Comment ça marche</a>
+            </div>
+
+            <div className="footer-col">
+              <h4>Compte</h4>
+              <Link href="/connexion">Se connecter</Link>
+              <Link href="/inscription">Créer un compte</Link>
+              <Link href="/dashboard">Tableau de bord</Link>
+              <Link href="/dashboard/parametres">Paramètres</Link>
+            </div>
+
+            <div className="footer-col">
+              <h4>Plus</h4>
+              <a href="#faq">Questions fréquentes</a>
+              <span>Thème sombre et clair</span>
+              <span>Interface responsive</span>
+              <a href="mailto:hello@kandid.app" className="footer-mail">
+                <Mail size={13} />
+                hello@kandid.app
+              </a>
+            </div>
+          </div>
+
+          <div className="footer-bottom">
+            <span>© 2026 Kandid · Cotonou, Bénin</span>
+            <span>Projet de démonstration · aucune donnée envoyée</span>
+          </div>
         </div>
       </footer>
     </div>
