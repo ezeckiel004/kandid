@@ -1,0 +1,31 @@
+/* ------------------------------------------------------------------
+   Kandid — compléments responsive du tableau de bord
+   Indicateurs en 2×2 avant 1120 px, tickets resserrés sur tablette,
+   textes secondaires sur deux lignes sur mobile.
+   ------------------------------------------------------------------ */
+
+@media (max-width: 1120px) {
+  .app-shell .kd-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1120px) and (min-width: 641px) {
+  .app-shell .kd-ticket {
+    grid-template-columns: minmax(0, 1.5fr) 70px minmax(0, 1.15fr) 86px 68px;
+    column-gap: 9px;
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell .kd-kpi {
+    align-items: flex-start;
+  }
+  .app-shell .kd-kpi-ico {
+    margin-top: 2px;
+  }
+  .app-shell .kd-kpi-body small {
+    white-space: normal;
+  }
+}
