@@ -1,0 +1,887 @@
+
+/* ------------------------- Tickets perforés -------------------------- */
+
+.app-shell .kd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 306px;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.app-shell .kd-grid.kd-grid-solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-shell .kd-ticket-book {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--kd-line);
+  border-radius: 22px;
+  background: var(--kd-card);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.app-shell .kd-ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) 76px minmax(0, 1.15fr) 92px 74px;
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+  min-height: 86px;
+  padding: 14px 20px;
+  border: none;
+  border-top: 1px dashed rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.app-shell .kd-ticket:first-child {
+  border-top: none;
+}
+
+.app-shell .kd-ticket:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.app-shell .kd-ticket:focus-visible {
+  outline: 2px solid rgba(198, 240, 60, 0.75);
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+
+.app-shell .kd-ticket.selected {
+  background: rgba(198, 240, 60, 0.075);
+  box-shadow: inset 3px 0 0 var(--kd-lime);
+}
+
+.app-shell .kd-ticket + .kd-ticket::before,
+.app-shell .kd-ticket + .kd-ticket::after,
+.app-shell .kd-ticket + .kd-ticket-more::before,
+.app-shell .kd-ticket + .kd-ticket-more::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--kd-sheet);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.app-shell .kd-ticket + .kd-ticket::before,
+.app-shell .kd-ticket + .kd-ticket-more::before {
+  left: -10px;
+}
+
+.app-shell .kd-ticket + .kd-ticket::after,
+.app-shell .kd-ticket + .kd-ticket-more::after {
+  right: -10px;
+}
+
+.app-shell .kd-ticket-org {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app-shell .kd-org-logo {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--kd-blue);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.app-shell .kd-org-logo.bourse {
+  background: var(--kd-violet);
+}
+
+.app-shell .kd-org-logo.programme {
+  background: var(--kd-lime);
+  color: var(--kd-ink);
+}
+
+.app-shell .kd-ticket-org-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.app-shell .kd-ticket-org-text strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-shell .kd-ticket-org-text small {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-shell .kd-k {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: rgba(244, 245, 239, 0.5);
+}
+
+.app-shell .kd-ticket-when {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.app-shell .kd-ticket-when strong {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.app-shell .kd-ticket-when small {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-shell .kd-ticket-when.urgent strong,
+.app-shell .kd-ticket-when.urgent small {
+  color: #f5c264;
+}
+
+.app-shell .kd-ticket-mid {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.app-shell .kd-ticket-type {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--kd-lime);
+}
+
+.app-shell .kd-ticket-type.emploi {
+  color: #8f8fff;
+}
+
+.app-shell .kd-ticket-type.bourse {
+  color: #c8a2ff;
+}
+
+.app-shell .kd-ticket-mid > strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.app-shell .kd-ticket-mid .badge {
+  margin-top: 3px;
+  padding: 2px 8px;
+  font-size: 10px;
+}
+
+.app-shell .kd-ticket-end {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  text-align: right;
+}
+
+.app-shell .kd-ticket-follow {
+  display: grid;
+  gap: 1px;
+  justify-items: end;
+}
+
+.app-shell .kd-ticket-follow strong {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.app-shell .kd-ticket-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--kd-lime);
+  color: var(--kd-ink);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease;
+}
+
+.app-shell .kd-ticket:hover .kd-ticket-btn {
+  transform: translateY(-1px);
+  background: #d5f75f;
+}
+
+.app-shell .kd-ticket-more {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 13px 16px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.14);
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.app-shell .kd-ticket-more:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--kd-lime);
+}
+
+.app-shell .kd-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 44px 24px;
+  text-align: center;
+}
+
+.app-shell .kd-empty strong {
+  font-size: 15px;
+}
+
+.app-shell .kd-empty p {
+  max-width: 34ch;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.app-shell .kd-empty .kd-tool-btn {
+  margin-top: 8px;
+}
+
+/* ------------------------ Panneau de détail ------------------------- */
+
+.app-shell .kd-detail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+  padding: 20px 20px 18px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background:
+    radial-gradient(240px 180px at 96% 0%, rgba(198, 240, 60, 0.16), transparent 62%),
+    linear-gradient(172deg, var(--kd-detail-1) 0%, var(--kd-detail-2) 58%, #101c16 100%);
+  box-shadow:
+    0 22px 46px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: #f4f5ef;
+  overflow: hidden;
+  animation: fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.app-shell .kd-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.app-shell .kd-detail-head > div {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.app-shell .kd-detail .kd-k {
+  color: rgba(244, 245, 239, 0.58);
+}
+
+.app-shell .kd-detail-head strong {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.app-shell .kd-detail-head small {
+  font-size: 10px;
+  color: rgba(244, 245, 239, 0.58);
+}
+
+.app-shell .kd-detail-to {
+  text-align: right;
+  justify-items: end;
+}
+
+.app-shell .kd-detail-to strong {
+  color: var(--kd-lime);
+}
+
+.app-shell .kd-map {
+  position: relative;
+  margin: 0 -4px;
+}
+
+.app-shell .kd-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 52%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 52%, transparent 100%);
+}
+
+.app-shell .kd-map-plane {
+  position: absolute;
+  left: 49%;
+  top: 28%;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--kd-lime);
+  color: var(--kd-ink);
+  transform: translate(-50%, -50%) rotate(-12deg);
+  box-shadow: 0 0 0 4px rgba(198, 240, 60, 0.16);
+}
+
+.app-shell .kd-map-label {
+  position: absolute;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 245, 239, 0.6);
+  white-space: nowrap;
+}
+
+.app-shell .kd-map-label.left {
+  left: 3%;
+  top: 77%;
+}
+
+.app-shell .kd-map-label.right {
+  right: 1%;
+  top: 52%;
+}
+
+.app-shell .kd-detail-app {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(10, 20, 15, 0.42);
+}
+
+.app-shell .kd-detail-app .kd-org-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+}
+
+.app-shell .kd-detail-app > div {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.app-shell .kd-detail-app strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-shell .kd-detail-app small {
+  font-size: 10.5px;
+  color: rgba(244, 245, 239, 0.62);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-shell .kd-detail-type {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(198, 240, 60, 0.3);
+  background: rgba(198, 240, 60, 0.14);
+  color: var(--kd-lime);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.app-shell .kd-detail-type.emploi {
+  color: #a5a5ff;
+  background: rgba(43, 43, 242, 0.28);
+  border-color: rgba(120, 120, 255, 0.45);
+}
+
+.app-shell .kd-detail-type.bourse {
+  color: #d9c9ff;
+  background: rgba(139, 79, 245, 0.26);
+  border-color: rgba(139, 79, 245, 0.5);
+}
+
+.app-shell .kd-detail-field {
+  display: grid;
+  gap: 7px;
+}
+
+.app-shell .kd-status-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.app-shell .kd-status-tabs button {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(244, 245, 239, 0.78);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.app-shell .kd-status-tabs button:hover {
+  border-color: rgba(198, 240, 60, 0.55);
+  color: #fff;
+}
+
+.app-shell .kd-status-tabs button.active {
+  background: var(--kd-lime);
+  border-color: var(--kd-lime);
+  color: var(--kd-ink);
+  font-weight: 800;
+}
+
+.app-shell .kd-detail-error {
+  font-size: 11px;
+  color: #ffb3bd;
+}
+
+.app-shell .kd-detail-track {
+  display: grid;
+  gap: 6px;
+}
+
+.app-shell .kd-detail-track-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.app-shell .kd-detail-track-value {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--kd-lime);
+  white-space: nowrap;
+}
+
+.app-shell .kd-detail-track-value.late {
+  color: #ffc46b;
+}
+
+.app-shell .kd-track {
+  position: relative;
+  height: 22px;
+  margin: 2px 6px 0;
+}
+
+.app-shell .kd-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background-image: radial-gradient(circle, rgba(244, 245, 239, 0.42) 1.1px, transparent 1.3px);
+  background-size: 7px 2px;
+  background-repeat: repeat-x;
+}
+
+.app-shell .kd-track-handle {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--kd-detail-2);
+  border: 3px solid var(--kd-lime);
+  box-shadow: 0 0 0 3px rgba(198, 240, 60, 0.14);
+  z-index: 1;
+}
+
+.app-shell .kd-track-handle.start {
+  left: 0;
+  transform: translate(0, -50%);
+}
+
+.app-shell .kd-track-handle.end {
+  right: 0;
+  transform: translate(0, -50%);
+  background: var(--kd-lime);
+  border-color: var(--kd-lime);
+}
+
+.app-shell .kd-track-handle.end.late {
+  background: #ffc46b;
+  border-color: #ffc46b;
+  box-shadow: 0 0 0 3px rgba(255, 196, 107, 0.16);
+}
+
+.app-shell .kd-track-handle.end.off {
+  display: none;
+}
+
+.app-shell .kd-track-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(244, 245, 239, 0.5);
+}
+
+.app-shell .kd-detail-link {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(244, 245, 239, 0.07);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.app-shell .kd-detail-link svg {
+  color: var(--kd-lime);
+  transition: transform 0.18s ease;
+}
+
+.app-shell .kd-detail-link:hover {
+  background: rgba(198, 240, 60, 0.12);
+  border-color: rgba(198, 240, 60, 0.5);
+}
+
+.app-shell .kd-detail-link:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* --------------------------- Bas de page ---------------------------- */
+
+.app-shell .kd-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.app-shell .kd-lower > * {
+  min-width: 0;
+}
+
+.app-shell .kd-lower .glass {
+  border: 1px solid var(--kd-line);
+  border-radius: 22px;
+  background: #1b201b;
+  box-shadow: none;
+}
+
+.app-shell .kd-lower .card-block {
+  padding: 20px;
+}
+
+.app-shell .kd-relances .card-head {
+  margin-bottom: 2px;
+}
+
+/* ----------------------------- Responsive --------------------------- */
+
+@media (max-width: 1240px) {
+  .app-shell .kd-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-shell .kd-lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-shell .kd-detail {
+    max-width: none;
+  }
+  .app-shell .kd-map {
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+  }
+  .app-shell .kd-detail-head,
+  .app-shell .kd-detail-app,
+  .app-shell .kd-detail-field,
+  .app-shell .kd-detail-track {
+    width: 100%;
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .app-shell .kd-detail-link {
+    width: 100%;
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    background-attachment: fixed;
+  }
+  .app-shell .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    top: 0;
+    width: min(300px, 86vw);
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0 26px 26px 0;
+    transform: translateX(-103%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 60;
+    box-shadow: 24px 0 60px rgba(0, 0, 0, 0.55);
+  }
+  .app-shell .sidebar.open {
+    transform: translateX(0);
+  }
+  .app-shell .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(4, 6, 4, 0.66);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  .app-shell .side-close {
+    display: inline-flex;
+  }
+  .app-shell .main-col {
+    margin-left: 0;
+    padding-left: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    border: none;
+    border-radius: 0;
+    background: var(--kd-sheet);
+  }
+  .app-shell .topbar {
+    min-height: 62px;
+    padding: 12px 16px;
+    border-radius: 0;
+    background: rgba(23, 27, 22, 0.94);
+  }
+  .app-shell .content {
+    padding: 16px 16px 36px;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell .kd-filter {
+    padding: 12px;
+    border-radius: 20px;
+  }
+  .app-shell .kd-field {
+    flex-basis: 100%;
+    height: 44px;
+  }
+  .app-shell .kd-pill-info {
+    flex: 1 1 auto;
+    justify-content: center;
+    height: 38px;
+    padding: 0 12px;
+    font-size: 11.5px;
+  }
+  .app-shell .kd-filter-row-bottom {
+    align-items: stretch;
+  }
+  .app-shell .kd-tabs {
+    width: 100%;
+  }
+  .app-shell .kd-tabs button {
+    flex: 1;
+    padding: 0 8px;
+  }
+  .app-shell .kd-filter-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+  .app-shell .kd-filter-actions .kd-pill,
+  .app-shell .kd-filter-actions .kd-cta {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 14px;
+  }
+  .app-shell .kd-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .app-shell .kd-kpi {
+    padding: 12px 13px;
+    gap: 10px;
+  }
+  .app-shell .kd-kpi-ico {
+    width: 32px;
+    height: 32px;
+  }
+  .app-shell .kd-kpi-label {
+    white-space: normal;
+    font-size: 9px;
+    line-height: 1.3;
+  }
+  .app-shell .kd-kpi-value {
+    font-size: 23px;
+  }
+  .app-shell .kd-results-head {
+    align-items: flex-start;
+  }
+  .app-shell .kd-results-tools {
+    width: 100%;
+    margin-left: 0;
+  }
+  .app-shell .kd-sort {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .app-shell .kd-detail {
+    padding: 18px 16px 16px;
+    border-radius: 20px;
+  }
+  .app-shell .kd-detail-head strong {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell .kd-ticket {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "org end"
+      "mid mid"
+      "sent deadline";
+    row-gap: 10px;
+    column-gap: 10px;
+    padding: 14px 16px;
+  }
+  .app-shell .kd-ticket-org {
+    grid-area: org;
+  }
+  .app-shell .kd-ticket-mid {
+    grid-area: mid;
+  }
+  .app-shell .kd-when-sent {
+    grid-area: sent;
+  }
+  .app-shell .kd-when-deadline {
+    grid-area: deadline;
+    justify-items: end;
+    text-align: center;
+  }
+  .app-shell .kd-ticket-end {
+    grid-area: end;
+    align-self: start;
+  }
+  .app-shell .kd-ticket-when strong {
+    font-size: 13px;
+  }
+  .app-shell .kd-ticket-mid > strong {
+    font-size: 12.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .kd-detail,
+  .app-shell .kd-kpi {
+    animation: none;
+  }
+  .app-shell .kd-cta:hover,
+  .app-shell .kd-ticket:hover .kd-ticket-btn {
+    transform: none;
+  }
+}
