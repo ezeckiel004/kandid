@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   ArrowUpRight,
-  BellRing,
   Briefcase,
   CalendarClock,
   ChevronDown,
@@ -12,7 +11,6 @@ import {
   MessageSquare,
   Plus,
   Search,
-  Send,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
@@ -20,6 +18,7 @@ import { ActivityChart } from "@/components/ActivityChart";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { Reveal } from "@/components/Reveal";
 import { StatusBadge } from "@/components/StatusBadge";
+import { WorldMap } from "@/components/WorldMap";
 import { useAppState } from "@/components/AppStateProvider";
 import {
   computeStats,
@@ -43,7 +42,7 @@ import {
 type SortKey = "echeance" | "envoi" | "relance";
 
 const TYPE_FILTERS: ApplicationType[] = ["emploi", "bourse", "programme"];
-const TICKET_LIMIT = 5;
+const TICKET_LIMIT = 4;
 
 function orgInitials(organisation: string): string {
   return organisation
@@ -79,6 +78,17 @@ function deadlineWeight(application: Application): number {
   if (days === null) return 9000;
   if (days < 0) return 8000 + Math.abs(days);
   return days;
+}
+
+function followUpPosition(application: Application | null): number {
+  if (!application?.sentDate || !application.nextFollowUp) return 76;
+  const start = parseDate(application.sentDate).getTime();
+  const follow = parseDate(application.nextFollowUp).getTime();
+  const end = application.deadline
+    ? parseDate(application.deadline).getTime()
+    : start + 21 * 86_400_000;
+  if (end <= start) return 76;
+  return Math.min(88, Math.max(56, Math.round(((follow - start) / (end - start)) * 100)));
 }
 
 export default function DashboardPage() {
@@ -165,6 +175,7 @@ export default function DashboardPage() {
   const thisMonthCount = points[points.length - 1]?.total ?? 0;
   const selectedFollowDays = selected ? daysUntil(selected.nextFollowUp) : null;
   const followLate = selectedFollowDays !== null && selectedFollowDays < 0;
+  const followPct = followUpPosition(selected);
 
   return (
     <>
@@ -221,64 +232,6 @@ export default function DashboardPage() {
               <Plus size={15} />
               Nouvelle candidature
             </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="kd-kpis" aria-label="Chiffres clés">
-        <div className="kd-kpi blue">
-          <span className="kd-kpi-ico">
-            <Briefcase size={16} strokeWidth={2} />
-          </span>
-          <div className="kd-kpi-body">
-            <span className="kd-kpi-label">Total des candidatures</span>
-            <span className="kd-kpi-value">
-              <AnimatedCounter value={stats.total} />
-            </span>
-            <small>
-              +{thisMonthCount} en {monthNow}
-            </small>
-          </div>
-        </div>
-        <div className="kd-kpi mint">
-          <span className="kd-kpi-ico">
-            <CalendarClock size={16} strokeWidth={2} />
-          </span>
-          <div className="kd-kpi-body">
-            <span className="kd-kpi-label">En attente de réponse</span>
-            <span className="kd-kpi-value">
-              <AnimatedCounter value={stats.pending} />
-            </span>
-            <small>
-              {stats.followUpsSoon} relance{stats.followUpsSoon > 1 ? "s" : ""} sous 7 jours
-            </small>
-          </div>
-        </div>
-        <div className="kd-kpi violet">
-          <span className="kd-kpi-ico">
-            <MessageSquare size={16} strokeWidth={2} />
-          </span>
-          <div className="kd-kpi-body">
-            <span className="kd-kpi-label">Entretiens</span>
-            <span className="kd-kpi-value">
-              <AnimatedCounter value={stats.interviews} />
-            </span>
-            <small>sur {stats.total} dossiers suivis</small>
-          </div>
-        </div>
-        <div className="kd-kpi lime">
-          <span className="kd-kpi-ico">
-            <TrendingUp size={16} strokeWidth={2} />
-          </span>
-          <div className="kd-kpi-body">
-            <span className="kd-kpi-label">Taux de réponse</span>
-            <span className="kd-kpi-value">
-              <AnimatedCounter value={stats.responseRate} />
-              <i>%</i>
-            </span>
-            <small>
-              {stats.offers} offre{stats.offers > 1 ? "s" : ""} · {stats.refused} refus
-            </small>
           </div>
         </div>
       </section>
@@ -362,11 +315,11 @@ export default function DashboardPage() {
                     </span>
 
                     <span className="kd-ticket-mid">
+                      <StatusBadge status={application.status} />
                       <span className={`kd-ticket-type ${application.type}`}>
                         {TYPE_LABELS[application.type]}
                       </span>
                       <strong>{application.role}</strong>
-                      <StatusBadge status={application.status} />
                     </span>
 
                     <span
@@ -413,62 +366,24 @@ export default function DashboardPage() {
             aria-label={`Détail de ${selected.organisation}`}
           >
             <div className="kd-detail-head">
-              <div>
-                <span className="kd-k">Envoi</span>
+              <div className="kd-dh-col">
+                <span className="kd-hk">Envoi</span>
                 <strong>{shortDate(selected.sentDate)}</strong>
-                <small>
-                  {selected.sentDate ? yearOf(selected.sentDate) : "Pas encore envoyé"}
-                </small>
+                <small>{selected.sentDate ? yearOf(selected.sentDate) : "Brouillon"}</small>
               </div>
-              <div className="kd-detail-to">
-                <span className="kd-k">Échéance</span>
+              <div className="kd-dh-mid">
+                <span className={`kd-detail-type ${selected.type}`}>
+                  {TYPE_LABELS[selected.type]}
+                </span>
+                <small>{selected.location}</small>
+              </div>
+              <div className="kd-dh-col right">
+                <span className="kd-hk">Échéance</span>
                 <strong>{shortDate(selected.deadline)}</strong>
                 <small>
                   {selected.deadline ? relativeDeadline(selected.deadline) : "Aucune date"}
                 </small>
               </div>
-            </div>
-
-            <div className="kd-map" aria-hidden="true">
-              <svg viewBox="0 0 320 150" focusable="false">
-                <defs>
-                  <pattern id="kd-map-dots" width="9" height="9" patternUnits="userSpaceOnUse">
-                    <circle cx="1.4" cy="1.4" r="1" fill="rgba(244,245,239,0.22)" />
-                  </pattern>
-                </defs>
-                <rect width="320" height="150" fill="url(#kd-map-dots)" />
-                <path
-                  d="M44 104 C 100 32, 212 28, 274 64"
-                  fill="none"
-                  stroke="rgba(198,240,60,0.3)"
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M44 104 C 100 32, 212 28, 274 64"
-                  fill="none"
-                  stroke="#c6f03c"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M74 124 C 132 94, 208 98, 262 118"
-                  fill="none"
-                  stroke="rgba(198,240,60,0.42)"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeDasharray="2 6"
-                />
-                <circle cx="44" cy="104" r="7" fill="#101c16" stroke="#c6f03c" strokeWidth="2.4" />
-                <circle cx="44" cy="104" r="2.4" fill="#c6f03c" />
-                <circle cx="274" cy="64" r="7" fill="#c6f03c" />
-                <circle cx="274" cy="64" r="2.6" fill="#101c16" />
-              </svg>
-              <span className="kd-map-plane">
-                <Send size={13} strokeWidth={2.2} />
-              </span>
-              <span className="kd-map-label left">Votre envoi</span>
-              <span className="kd-map-label right">Leur réponse</span>
             </div>
 
             <div className="kd-detail-app">
@@ -479,13 +394,14 @@ export default function DashboardPage() {
                 <strong>{selected.organisation}</strong>
                 <small>{selected.role}</small>
               </div>
-              <span className={`kd-detail-type ${selected.type}`}>
-                {TYPE_LABELS[selected.type]}
-              </span>
+            </div>
+
+            <div className="kd-map">
+              <WorldMap variant="detail" />
             </div>
 
             <div className="kd-detail-field">
-              <span className="kd-k">Statut du dossier</span>
+              <span className="kd-hk">Statut du dossier</span>
               <div className="kd-status-tabs" role="group" aria-label="Changer le statut du dossier">
                 {STATUS_ORDER.map((status) => (
                   <button
@@ -508,7 +424,7 @@ export default function DashboardPage() {
 
             <div className="kd-detail-track">
               <div className="kd-detail-track-head">
-                <span className="kd-k">Relance prévue</span>
+                <span className="kd-hk">Relance prévue</span>
                 <span className={`kd-detail-track-value${followLate ? " late" : ""}`}>
                   {selected.nextFollowUp
                     ? `${shortDate(selected.nextFollowUp)} · ${relativeDeadline(selected.nextFollowUp)}`
@@ -516,16 +432,21 @@ export default function DashboardPage() {
                 </span>
               </div>
               <div className="kd-track" aria-hidden="true">
+                <span
+                  className="kd-track-fill"
+                  style={{ width: `calc(${followPct}% - 10%)` }}
+                />
                 <span className="kd-track-handle start" />
                 <span
-                  className={`kd-track-handle end${followLate ? " late" : ""}${
-                    selected.nextFollowUp ? "" : " off"
-                  }`}
+                  className={`kd-track-handle end${followLate ? " late" : ""}`}
+                  style={{ left: `${followPct}%` }}
                 />
               </div>
               <div className="kd-track-labels" aria-hidden="true">
-                <span>Aujourd&apos;hui</span>
-                <span>{selected.nextFollowUp ? shortDate(selected.nextFollowUp) : "—"}</span>
+                <span className="start">Aujourd&apos;hui</span>
+                <span className="end" style={{ left: `${followPct}%` }}>
+                  {selected.nextFollowUp ? shortDate(selected.nextFollowUp) : "—"}
+                </span>
               </div>
             </div>
 
@@ -536,6 +457,64 @@ export default function DashboardPage() {
           </aside>
         ) : null}
       </div>
+
+      <section className="kd-kpis" aria-label="Chiffres clés">
+        <div className="kd-kpi blue">
+          <span className="kd-kpi-ico">
+            <Briefcase size={18} strokeWidth={2} />
+          </span>
+          <div className="kd-kpi-body">
+            <span className="kd-kpi-label">Total des candidatures</span>
+            <span className="kd-kpi-value">
+              <AnimatedCounter value={stats.total} />
+            </span>
+            <small>
+              +{thisMonthCount} en {monthNow}
+            </small>
+          </div>
+        </div>
+        <div className="kd-kpi mint">
+          <span className="kd-kpi-ico">
+            <CalendarClock size={18} strokeWidth={2} />
+          </span>
+          <div className="kd-kpi-body">
+            <span className="kd-kpi-label">En attente de réponse</span>
+            <span className="kd-kpi-value">
+              <AnimatedCounter value={stats.pending} />
+            </span>
+            <small>
+              {stats.followUpsSoon} relance{stats.followUpsSoon > 1 ? "s" : ""} sous 7 jours
+            </small>
+          </div>
+        </div>
+        <div className="kd-kpi violet">
+          <span className="kd-kpi-ico">
+            <MessageSquare size={18} strokeWidth={2} />
+          </span>
+          <div className="kd-kpi-body">
+            <span className="kd-kpi-label">Entretiens</span>
+            <span className="kd-kpi-value">
+              <AnimatedCounter value={stats.interviews} />
+            </span>
+            <small>sur {stats.total} dossiers suivis</small>
+          </div>
+        </div>
+        <div className="kd-kpi lime">
+          <span className="kd-kpi-ico">
+            <TrendingUp size={18} strokeWidth={2} />
+          </span>
+          <div className="kd-kpi-body">
+            <span className="kd-kpi-label">Taux de réponse</span>
+            <span className="kd-kpi-value">
+              <AnimatedCounter value={stats.responseRate} />
+              <i>%</i>
+            </span>
+            <small>
+              {stats.offers} offre{stats.offers > 1 ? "s" : ""} · {stats.refused} refus
+            </small>
+          </div>
+        </div>
+      </section>
 
       <div className="kd-lower">
         <Reveal>
