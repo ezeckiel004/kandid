@@ -1,5 +1,5 @@
 /* ==================================================================
-   Kandid — correctifs de mise en page du bureau
+   Kandid — correctifs et finitions du bureau clair
    ================================================================== */
 
 /* 1. Les zones nommées du ticket ne s'appliquent qu'en mobile.
@@ -43,10 +43,175 @@
   fill: rgba(232, 244, 234, 0.34);
 }
 
+/* 7. Pas de titre en double sur les pages secondaires :
+      la topbar porte déjà le titre. */
+.app-shell .page-head h2 {
+  display: none;
+}
+
+.app-shell .page-head p {
+  margin-top: 0;
+}
+
+/* 8. Assistant IA en clair */
+.app-shell .chat-card,
+.app-shell .aside-card,
+.app-shell .settings-card {
+  background: #ffffff;
+  border: 1px solid rgba(227, 235, 228, 0.8);
+  border-radius: 22px;
+  box-shadow: 0 18px 40px -30px rgba(20, 45, 30, 0.38);
+  color: var(--text);
+}
+
+.app-shell .aside-card {
+  padding: 16px 18px;
+}
+
+.app-shell .aside-card h4 {
+  color: #17261e;
+  font-weight: 700;
+}
+
+.app-shell .ai-avatar {
+  background: #c6f03c;
+  color: #14210f;
+  border-radius: 10px;
+}
+
+.app-shell .msg.assistant .bubble {
+  background: #f1f6f0;
+  border: 1px solid #e3ebe4;
+  color: #2c4438;
+}
+
+.app-shell .msg .bubble strong {
+  color: #17261e;
+}
+
+.app-shell .msg.user .bubble {
+  background: #1c2d25;
+  border: 1px solid transparent;
+  color: #f2f7f1;
+}
+
+.app-shell .msg.user .bubble strong {
+  color: #ffffff;
+}
+
+.app-shell .msg .mini-avatar {
+  background: #c6f03c;
+  color: #14210f;
+}
+
+.app-shell .msg.user .mini-avatar {
+  background: #e6eee7;
+  color: #2c4438;
+  border: none;
+}
+
+.app-shell .prompt-btn,
+.app-shell .suggestion {
+  background: #f2f7f1;
+  border: 1px solid #e0e9e1;
+  border-radius: 12px;
+  color: #2c4438;
+}
+
+.app-shell .prompt-btn:hover,
+.app-shell .suggestion:hover {
+  border-color: #b9d94a;
+  background: #eef7d8;
+  color: #17261e;
+}
+
+.app-shell .prompt-btn svg {
+  color: #5b7a12;
+}
+
+.app-shell .composer {
+  background: #f2f7f1;
+  border: 1px solid #dfe9e0;
+  border-radius: 16px;
+}
+
+.app-shell .composer:focus-within {
+  border-color: #a9cf3a;
+  box-shadow: 0 0 0 3px rgba(198, 240, 60, 0.28);
+}
+
+.app-shell .composer textarea {
+  color: #17261e;
+}
+
+.app-shell .send-btn {
+  background: linear-gradient(180deg, #cff558 0%, #bfe830 100%);
+  color: #14210f;
+  border-radius: 12px;
+}
+
+.app-shell .send-btn:hover {
+  background: linear-gradient(180deg, #d6f96a 0%, #c4ec38 100%);
+}
+
+/* 9. Paramètres en clair */
+.app-shell .settings-card h3 {
+  color: #17261e;
+}
+
+.app-shell .setting-row {
+  border-color: #edf2ed;
+}
+
+.app-shell .theme-opt {
+  background: #f2f7f1;
+  border: 1px solid #e0e9e1;
+  border-radius: 14px;
+  color: #17261e;
+}
+
+.app-shell .theme-opt.active {
+  border-color: #9ccb1e;
+  box-shadow: 0 0 0 2px rgba(198, 240, 60, 0.35);
+}
+
+.app-shell .danger-zone {
+  border-color: #ffcbd3;
+  background: #fff7f8;
+}
+
+/* Tiroir, modale et notifications en clair */
+.app-shell .drawer {
+  background: #ffffff;
+  border-left: 1px solid #e3ebe4;
+}
+
+.app-shell .modal {
+  background: #ffffff;
+  border: 1px solid #e3ebe4;
+  border-radius: 20px;
+  box-shadow: 0 30px 60px -20px rgba(20, 45, 30, 0.4);
+}
+
+.app-shell .overlay {
+  background: rgba(10, 24, 16, 0.5);
+}
+
+.app-shell .saved-toast {
+  background: #1c2d25;
+  color: #c6f03c;
+  font-weight: 700;
+  border-radius: 999px;
+}
+
 @media (max-width: 900px) {
   .app-shell .topbar .hamburger {
     display: inline-grid;
     flex: none;
+  }
+  /* La sidebar passe au-dessus du voile sombre du tiroir mobile */
+  .app-shell .kd-frame {
+    z-index: auto;
   }
 }
 
@@ -65,5 +230,15 @@
   }
   .app-shell .kd-ticket-end {
     grid-area: end;
+  }
+  /* Les 4 onglets de type tiennent dans 342 px sans troncature */
+  .app-shell .kd-tabs {
+    padding: 4px;
+    gap: 0;
+  }
+  .app-shell .kd-tabs button {
+    padding: 0 4px;
+    font-size: 10px;
+    letter-spacing: 0.03em;
   }
 }
