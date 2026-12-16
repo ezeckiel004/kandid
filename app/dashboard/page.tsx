@@ -82,15 +82,8 @@ function deadlineWeight(application: Application): number {
 }
 
 export default function DashboardPage() {
-  const {
-    visibleApplications,
-    profile,
-    applications,
-    hydrated,
-    loadError,
-    reloadApplications,
-    updateApplication,
-  } = useAppState();
+  const { visibleApplications, profile, applications, hydrated, updateApplication } =
+    useAppState();
 
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<ApplicationType | "tous">("tous");
@@ -160,27 +153,10 @@ export default function DashboardPage() {
     setOnlyAction(false);
   };
 
-  if (!hydrated || loadError) {
+  if (!hydrated) {
     return (
       <div className="glass card-block" style={{ textAlign: "center", padding: "48px 20px" }}>
-        {!hydrated ? (
-          <p className="muted small">Chargement de vos candidatures…</p>
-        ) : (
-          <>
-            <h3 style={{ fontSize: 16 }}>Impossible de charger les candidatures</h3>
-            <p className="muted small" style={{ marginTop: 8 }}>
-              {loadError}
-            </p>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              style={{ marginTop: 18 }}
-              onClick={() => void reloadApplications()}
-            >
-              Réessayer
-            </button>
-          </>
-        )}
+        <p className="muted small">Chargement de vos candidatures…</p>
       </div>
     );
   }
