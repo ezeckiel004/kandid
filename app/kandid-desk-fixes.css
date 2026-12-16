@@ -1,0 +1,44 @@
+/* ==================================================================
+   Kandid — correctifs de mise en page du bureau
+   ================================================================== */
+
+/* 1. Les zones nommées du ticket ne s'appliquent qu'en mobile.
+      Sur desktop, les 5 colonnes suivent l'ordre du DOM. */
+.app-shell .kd-ticket-org,
+.app-shell .kd-when-sent,
+.app-shell .kd-ticket-mid,
+.app-shell .kd-when-deadline,
+.app-shell .kd-ticket-end {
+  grid-area: auto;
+}
+
+/* 2. Le bouton menu reste caché sur desktop
+      (la règle .topbar .icon-btn le rendait visible). */
+.app-shell .topbar .hamburger {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .app-shell .topbar .hamburger {
+    display: inline-grid;
+    flex: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell .kd-ticket-org {
+    grid-area: org;
+  }
+  .app-shell .kd-when-sent {
+    grid-area: sent;
+  }
+  .app-shell .kd-ticket-mid {
+    grid-area: mid;
+  }
+  .app-shell .kd-when-deadline {
+    grid-area: deadline;
+  }
+  .app-shell .kd-ticket-end {
+    grid-area: end;
+  }
+}

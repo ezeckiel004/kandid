@@ -11,6 +11,7 @@ import "./landing-motion.css";
 import "./auth-editorial.css";
 import "./kandid-desk.css";
 import "./kandid-desk-detail.css";
+import "./kandid-desk-fixes.css";
 
 export const metadata: Metadata = {
   title: "Kandid — Suivi de candidatures et de bourses",
