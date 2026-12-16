@@ -5,14 +5,12 @@ import {
   ArrowUpRight,
   BarChart3,
   BellRing,
-  Briefcase,
-  Cpu,
-  GraduationCap,
   Layers,
   Plus,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import { Reveal } from "@/components/Reveal";
 
 const RIBBON = [
   "Emplois",
@@ -249,229 +247,259 @@ export default function HomePage() {
         </div>
 
         <section className="lp-stats">
-          <div className="lp-container lp-stats-grid">
-            <div className="lp-stat">
-              <b>14</b>
-              <span>dossiers de démonstration</span>
-            </div>
-            <div className="lp-stat">
-              <b>6</b>
-              <span>statuts de suivi</span>
-            </div>
-            <div className="lp-stat">
-              <b>6 mois</b>
-              <span>d’historique visuel</span>
-            </div>
-            <div className="lp-stat">
-              <b>100 %</b>
-              <span>local, aucun serveur</span>
-            </div>
+          <div className="lp-container">
+            <Reveal>
+              <div className="lp-stats-grid">
+                <div className="lp-stat">
+                  <b>14</b>
+                  <span>dossiers de démonstration</span>
+                </div>
+                <div className="lp-stat">
+                  <b>6</b>
+                  <span>statuts de suivi</span>
+                </div>
+                <div className="lp-stat">
+                  <b>6 mois</b>
+                  <span>d’historique visuel</span>
+                </div>
+                <div className="lp-stat">
+                  <b>100 %</b>
+                  <span>local, aucun serveur</span>
+                </div>
+              </div>
+            </Reveal>
           </div>
         </section>
 
         <section className="lp-section" id="benefices">
           <div className="lp-container">
-            <div className="lp-blue-panel">
-              <div>
-                <h2>
-                  Ce que Kandid
-                  <br />
-                  fait pour vous.
-                </h2>
-                <p className="lp-panel-lead">
-                  Quatre outils simples pour suivre chaque dossier sérieusement, sans y passer vos
-                  soirées.
-                </p>
-              </div>
+            <Reveal>
+              <div className="lp-blue-panel">
+                <div>
+                  <h2>
+                    Ce que Kandid
+                    <br />
+                    fait pour vous.
+                  </h2>
+                  <p className="lp-panel-lead">
+                    Quatre outils simples pour suivre chaque dossier sérieusement, sans y passer vos
+                    soirées.
+                  </p>
+                </div>
 
-              <div className="lp-services">
-                {SERVICES.map((service) => {
-                  const Icon = service.icon;
-                  return (
-                    <div key={service.title} className="lp-service">
-                      <span className={`lp-service-icon ${service.color}`}>
-                        <Icon size={19} strokeWidth={2} />
-                      </span>
-                      <h3>{service.title}</h3>
-                      <p>{service.text}</p>
-                      <Link href="/connexion">En savoir plus</Link>
-                    </div>
-                  );
-                })}
+                <div className="lp-services">
+                  {SERVICES.map((service) => {
+                    const Icon = service.icon;
+                    return (
+                      <div key={service.title} className="lp-service">
+                        <span className={`lp-service-icon ${service.color}`}>
+                          <Icon size={19} strokeWidth={2} />
+                        </span>
+                        <h3>{service.title}</h3>
+                        <p>{service.text}</p>
+                        <Link href="/connexion">En savoir plus</Link>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            </Reveal>
           </div>
         </section>
 
         <section className="lp-section" id="types">
           <div className="lp-container">
-            <div className="lp-head">
-              <h2>
-                Découvrez Kandid
-                <br />
-                <span className="lp-under">en action.</span>
-              </h2>
-              <p>
-                Trois types de candidatures, une seule méthode de suivi. Cliquez pour explorer la
-                démonstration.
-              </p>
-            </div>
+            <Reveal>
+              <div className="lp-head">
+                <h2>
+                  Découvrez Kandid
+                  <br />
+                  <span className="lp-under">en action.</span>
+                </h2>
+                <p>
+                  Trois types de candidatures, une seule méthode de suivi. Cliquez pour explorer la
+                  démonstration.
+                </p>
+              </div>
+            </Reveal>
 
-            <div className="lp-cases">
-              {CASES.map((item) => (
-                <Link key={item.title} href="/connexion" className="lp-case">
-                  <div className="lp-case-img">
-                    <Image
-                      src={item.image}
-                      alt={item.alt}
-                      fill
-                      sizes="(max-width: 720px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    />
-                  </div>
-                  <div className="lp-case-body">
-                    <span className="lp-case-tag">{item.tag}</span>
-                    <h3>{item.title}</h3>
-                    <p>{item.text}</p>
-                    <span className="lp-case-link">
-                      Voir un exemple
-                      <ArrowRight size={15} />
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
+            <Reveal delay={0.08}>
+              <div className="lp-cases">
+                {CASES.map((item) => (
+                  <Link key={item.title} href="/connexion" className="lp-case">
+                    <div className="lp-case-img">
+                      <Image
+                        src={item.image}
+                        alt={item.alt}
+                        fill
+                        sizes="(max-width: 720px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      />
+                    </div>
+                    <div className="lp-case-body">
+                      <span className="lp-case-tag">{item.tag}</span>
+                      <h3>{item.title}</h3>
+                      <p>{item.text}</p>
+                      <span className="lp-case-link">
+                        Voir un exemple
+                        <ArrowRight size={15} />
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </Reveal>
           </div>
         </section>
 
         <section className="lp-section" id="etapes">
           <div className="lp-container">
-            <div className="lp-head">
-              <h2>
-                De l’offre repérée
-                <br />
-                <span className="lp-under">à la réponse.</span>
-              </h2>
-            </div>
-            <div className="lp-steps">
-              {STEPS.map((step) => (
-                <div key={step.num} className="lp-step">
-                  <span className="lp-step-num">{step.num}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                </div>
-              ))}
-            </div>
+            <Reveal>
+              <div className="lp-head">
+                <h2>
+                  De l’offre repérée
+                  <br />
+                  <span className="lp-under">à la réponse.</span>
+                </h2>
+              </div>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <div className="lp-steps">
+                {STEPS.map((step) => (
+                  <div key={step.num} className="lp-step">
+                    <span className="lp-step-num">{step.num}</span>
+                    <h3>{step.title}</h3>
+                    <p>{step.text}</p>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
           </div>
         </section>
 
         <section className="lp-quote">
-          <div className="lp-container lp-quote-grid">
-            <div>
-              <h2>
-                « Je ne cherche plus
-                <br />
-                où j’en suis. »
-              </h2>
-              <p className="lp-quote-by">
-                <span className="lp-quote-av">KA</span>
-                Scénario de démonstration · étudiant en informatique, Cotonou
-              </p>
-            </div>
-            <blockquote>
-              Avant, mes candidatures étaient dans un tableur, mes relances dans ma tête et mes
-              lettres dans cinq fichiers. Kandid m’a tout remis au même endroit.
-            </blockquote>
+          <div className="lp-container">
+            <Reveal>
+              <div className="lp-quote-grid">
+                <div>
+                  <h2>
+                    « Je ne cherche plus
+                    <br />
+                    où j’en suis. »
+                  </h2>
+                  <p className="lp-quote-by">
+                    <span className="lp-quote-av">KA</span>
+                    Scénario de démonstration · étudiant en informatique, Cotonou
+                  </p>
+                </div>
+                <blockquote>
+                  Avant, mes candidatures étaient dans un tableur, mes relances dans ma tête et mes
+                  lettres dans cinq fichiers. Kandid m’a tout remis au même endroit.
+                </blockquote>
+              </div>
+            </Reveal>
           </div>
         </section>
 
         <section className="lp-section" id="assistant">
-          <div className="lp-container lp-ai">
-            <div>
-              <div className="lp-head" style={{ marginBottom: 0 }}>
-                <h2>
-                  Un coup de main
-                  <br />
-                  <span className="lp-under">pour chaque message.</span>
-                </h2>
-                <p>
-                  Décrivez l’offre ou choisissez une action. L’assistant prépare une base que vous
-                  pouvez copier et adapter.
-                </p>
-              </div>
-              <ul className="lp-ai-list">
-                {AI_POINTS.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-            </div>
+          <div className="lp-container">
+            <Reveal>
+              <div className="lp-ai">
+                <div>
+                  <div className="lp-head" style={{ marginBottom: 0 }}>
+                    <h2>
+                      Un coup de main
+                      <br />
+                      <span className="lp-under">pour chaque message.</span>
+                    </h2>
+                    <p>
+                      Décrivez l’offre ou choisissez une action. L’assistant prépare une base que
+                      vous pouvez copier et adapter.
+                    </p>
+                  </div>
+                  <ul className="lp-ai-list">
+                    {AI_POINTS.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                </div>
 
-            <div className="lp-chat">
-              <div className="lp-chat-head">
-                <i />
-                Assistant Kandid
+                <div className="lp-chat">
+                  <div className="lp-chat-head">
+                    <i />
+                    Assistant Kandid
+                  </div>
+                  <div className="lp-bubble me">
+                    <small>Vous</small>
+                    Rédige une lettre courte pour un poste de développeur frontend à distance.
+                  </div>
+                  <div className="lp-bubble bot">
+                    <small>Kandid</small>
+                    Madame, Monsieur, votre offre de développeur frontend à distance correspond à
+                    mon expérience en React et TypeScript. J’ai livré plusieurs interfaces
+                    accessibles et je travaille facilement avec une équipe répartie. Je serais ravi
+                    d’échanger sur votre projet.
+                  </div>
+                  <div className="lp-bubble me">
+                    <small>Vous</small>
+                    Quelles questions préparer pour l’entretien ?
+                  </div>
+                </div>
               </div>
-              <div className="lp-bubble me">
-                <small>Vous</small>
-                Rédige une lettre courte pour un poste de développeur frontend à distance.
-              </div>
-              <div className="lp-bubble bot">
-                <small>Kandid</small>
-                Madame, Monsieur, votre offre de développeur frontend à distance correspond à mon
-                expérience en React et TypeScript. J’ai livré plusieurs interfaces accessibles et je
-                travaille facilement avec une équipe répartie. Je serais ravi d’échanger sur votre
-                projet.
-              </div>
-              <div className="lp-bubble me">
-                <small>Vous</small>
-                Quelles questions préparer pour l’entretien ?
-              </div>
-            </div>
+            </Reveal>
           </div>
         </section>
 
         <section className="lp-section" id="faq">
           <div className="lp-container">
-            <div className="lp-head">
-              <h2>
-                Questions
-                <br />
-                <span className="lp-under">fréquentes.</span>
-              </h2>
-            </div>
-            <div className="lp-faq">
-              {FAQ.map((item) => (
-                <details key={item.q}>
-                  <summary>
-                    {item.q}
-                    <span className="plus" aria-hidden="true">
-                      <Plus size={15} />
-                    </span>
-                  </summary>
-                  <p>{item.a}</p>
-                </details>
-              ))}
-            </div>
+            <Reveal>
+              <div className="lp-head">
+                <h2>
+                  Questions
+                  <br />
+                  <span className="lp-under">fréquentes.</span>
+                </h2>
+              </div>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <div className="lp-faq">
+                {FAQ.map((item) => (
+                  <details key={item.q}>
+                    <summary>
+                      {item.q}
+                      <span className="plus" aria-hidden="true">
+                        <Plus size={15} />
+                      </span>
+                    </summary>
+                    <p>{item.a}</p>
+                  </details>
+                ))}
+              </div>
+            </Reveal>
           </div>
         </section>
 
         <section className="lp-cta">
-          <div className="lp-container lp-cta-inner">
-            <div>
-              <h2>Prêt à suivre votre prochaine candidature ?</h2>
-              <p>
-                Ouvrez la démonstration : 14 dossiers déjà remplis, en français, en thème sombre ou
-                clair.
-              </p>
-            </div>
-            <div className="lp-cta-actions">
-              <Link href="/connexion" className="lp-pill dark">
-                Voir le tableau de bord
-                <ArrowRight size={15} />
-              </Link>
-              <Link href="/inscription" className="lp-pill ghost-dark">
-                Créer un compte
-              </Link>
-            </div>
+          <div className="lp-container">
+            <Reveal>
+              <div className="lp-cta-inner">
+                <div>
+                  <h2>Prêt à suivre votre prochaine candidature ?</h2>
+                  <p>
+                    Ouvrez la démonstration : 14 dossiers déjà remplis, en français, en thème sombre
+                    ou clair.
+                  </p>
+                </div>
+                <div className="lp-cta-actions">
+                  <Link href="/connexion" className="lp-pill dark">
+                    Voir le tableau de bord
+                    <ArrowRight size={15} />
+                  </Link>
+                  <Link href="/inscription" className="lp-pill ghost-dark">
+                    Créer un compte
+                  </Link>
+                </div>
+              </div>
+            </Reveal>
           </div>
         </section>
       </main>
