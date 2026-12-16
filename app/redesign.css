@@ -408,6 +408,7 @@
 .app-shell .stat-card:nth-child(2) {
   background: #b9e0c4;
   border-color: transparent;
+  color: #14231a;
 }
 
 .app-shell .stat-card:nth-child(3) {
@@ -418,6 +419,7 @@
 .app-shell .stat-card:nth-child(5) {
   background: #c6f03c;
   border-color: transparent;
+  color: #14231a;
 }
 
 .app-shell .stat-card .stat-label,
@@ -685,6 +687,18 @@
 
 .app-shell .progress-line i {
   background: #c6f03c;
+}
+
+.app-shell .bar-seg.emploi {
+  background: linear-gradient(180deg, #7a7aff, #3d3df0);
+}
+
+.app-shell .bar-seg.bourse {
+  background: linear-gradient(180deg, #a97bff, #7a36ef);
+}
+
+.app-shell .bar-seg.programme {
+  background: linear-gradient(180deg, #d6fa64, #a8d92a);
 }
 
 /* Tiroir, modale, notifications */
