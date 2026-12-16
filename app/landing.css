@@ -718,6 +718,9 @@
     right: -120px;
     opacity: 0.55;
   }
+  .ai-demo-glow {
+    inset: -8px;
+  }
   .footer-grid {
     grid-template-columns: 1fr;
     gap: 26px;
