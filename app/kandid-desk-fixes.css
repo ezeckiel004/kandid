@@ -18,6 +18,31 @@
   display: none;
 }
 
+/* 3. Les tickets remplissent la hauteur du carnet
+      (comme le panneau de détail à droite). */
+.app-shell .kd-ticket-book > .kd-ticket {
+  flex: 1 1 auto;
+}
+
+/* 4. Le halo clair ne dépasse plus sous la coque. */
+.app-shell::after {
+  bottom: 0;
+}
+
+/* 5. Les filtres passent à la ligne quand la place manque. */
+.app-shell .kd-filter-row {
+  flex-wrap: wrap;
+}
+
+.app-shell .kd-filter-actions {
+  margin-left: auto;
+}
+
+/* 6. Carte pointillée de la sidebar un peu plus lisible. */
+.wm-side svg > circle:not([cx="118"]):not([cx="300"]) {
+  fill: rgba(232, 244, 234, 0.34);
+}
+
 @media (max-width: 900px) {
   .app-shell .topbar .hamburger {
     display: inline-grid;
