@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Bell,
   Briefcase,
-  ChevronDown,
-  Layers,
+  Download,
   LayoutDashboard,
+  Layers,
   LogOut,
-  Menu,
+  Plus,
+  Search,
   Settings,
   Sparkles,
   X,
@@ -23,9 +24,9 @@ import {
   type Focus,
 } from "./AppStateProvider";
 import { Logo } from "./Logo";
-import { WorldMap } from "./WorldMap";
+import { ShellSearchContext } from "./shell-search";
 import { storage } from "@/lib/storage";
-import type { ApplicationType } from "@/lib/types";
+import { daysUntil } from "@/lib/format";
 
 const NAV = [
   { href: "/dashboard", label: "Tableau de bord", icon: LayoutDashboard },
@@ -34,21 +35,17 @@ const NAV = [
   { href: "/dashboard/parametres", label: "Paramètres", icon: Settings },
 ];
 
-const DEFAULT_PAGE = { title: "Tableau de bord", crumb: "Vue d'ensemble de vos candidatures" };
+const FOCUS_OPTIONS: { value: Focus; label: string }[] = [
+  { value: "tous", label: "Tous" },
+  { value: "emploi", label: "Emploi" },
+  { value: "bourses", label: "Bourses" },
+];
 
-const PAGE_TITLES: Record<string, { title: string; crumb: string }> = {
-  "/dashboard": { title: "Tableau de bord", crumb: "Vue d'ensemble de vos candidatures" },
-  "/dashboard/candidatures": { title: "Candidatures", crumb: "Emplois, bourses et programmes" },
-  "/dashboard/assistant": { title: "Assistant IA", crumb: "Lettres, entretiens et analyses" },
-  "/dashboard/parametres": { title: "Paramètres", crumb: "Profil et préférences" },
-};
-
-const FOCUS_OPTIONS: Focus[] = ["tous", "emploi", "bourses"];
-
-function ProfileSelector() {
+function ProfileMenu({ align }: { align: "rail" | "top" }) {
   const { focus, setFocus, profile } = useAppState();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     function onClick(event: MouseEvent) {
@@ -58,59 +55,63 @@ function ProfileSelector() {
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
 
+  const signOut = () => {
+    setOpen(false);
+    storage.signOut();
+    router.push("/");
+  };
+
   return (
-    <div className="profile-select" ref={ref}>
+    <div className={`kb-profile kb-profile-${align}`} ref={ref}>
       <button
         type="button"
-        className="select-trigger"
+        className="kb-ava-btn"
         onClick={() => setOpen((value) => !value)}
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label={`Profil de ${profile.name}`}
+        title={profile.name}
       >
-        <span className="avatar">{initials(profile.name)}</span>
-        <span className="who">
-          <strong>{profile.name}</strong>
-          <small>{FOCUS_LABELS[focus]}</small>
-        </span>
-        <ChevronDown size={15} color="currentColor" />
+        <span className="kb-ava">{initials(profile.name)}</span>
       </button>
 
       {open ? (
-        <div className="profile-menu" role="menu">
-          <div className="menu-label">Profil de suivi</div>
+        <div className="kb-menu" role="menu">
+          <div className="kb-menu-head">
+            <strong>{profile.name}</strong>
+            <small>{profile.email}</small>
+          </div>
+          <div className="kb-menu-label">Profil de suivi</div>
           {FOCUS_OPTIONS.map((option) => (
             <button
-              key={option}
+              key={option.value}
               type="button"
-              role="menuitem"
-              className={option === focus ? "selected" : ""}
+              role="menuitemradio"
+              aria-checked={focus === option.value}
+              className={focus === option.value ? "selected" : ""}
               onClick={() => {
-                setFocus(option);
+                setFocus(option.value);
                 setOpen(false);
               }}
             >
               <Layers size={14} />
-              {FOCUS_LABELS[option]}
+              {FOCUS_LABELS[option.value]}
             </button>
           ))}
-          <div className="sep" />
+          <div className="kb-menu-sep" />
           <Link
             href="/dashboard/parametres"
-            className="menu-item"
+            className="kb-menu-item"
+            role="menuitem"
             onClick={() => setOpen(false)}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              padding: "9px 10px",
-              borderRadius: 9,
-              fontSize: 13,
-              color: "var(--text-soft)",
-            }}
           >
             <Settings size={14} />
             Gérer mon profil
           </Link>
+          <button type="button" role="menuitem" onClick={signOut}>
+            <LogOut size={14} />
+            Se déconnecter
+          </button>
         </div>
       ) : null}
     </div>
@@ -120,159 +121,167 @@ function ProfileSelector() {
 function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { applications, profile } = useAppState();
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
+  const { applications, focus, setFocus, profile } = useAppState();
+  const [query, setQuery] = useState("");
 
   const isHome = pathname === "/dashboard";
-  const page = PAGE_TITLES[pathname] ?? DEFAULT_PAGE;
-  const firstName = profile.name.split(" ")[0] || profile.name;
-  const crumb = isHome ? `Bonjour ${firstName} · ${page.crumb}` : page.crumb;
 
-  const activeOrgs = useMemo(() => {
-    const seen = new Map<string, { name: string; type: ApplicationType; label: string }>();
-    for (const application of applications) {
-      if (application.status === "offre" || application.status === "refus") continue;
-      if (seen.has(application.organisation)) continue;
-      seen.set(application.organisation, {
-        name: application.organisation,
-        type: application.type,
-        label: initials(application.organisation),
-      });
-    }
-    return [...seen.values()];
-  }, [applications]);
+  useEffect(() => {
+    setQuery("");
+  }, [pathname]);
 
-  const stacked = activeOrgs.slice(0, 4);
-  const moreOrgs = Math.max(0, activeOrgs.length - stacked.length);
+  const hasAlerts = applications.some((application) => {
+    if (application.status === "offre" || application.status === "refus") return false;
+    const deadlineDays = daysUntil(application.deadline);
+    const followDays = daysUntil(application.nextFollowUp);
+    const deadlineSoon = deadlineDays !== null && deadlineDays <= 3;
+    const followSoon = followDays !== null && followDays <= 3;
+    return deadlineSoon || followSoon;
+  });
 
-  const signOut = () => {
-    storage.signOut();
-    router.push("/");
+  const exportData = () => {
+    const payload = JSON.stringify({ exportedAt: new Date().toISOString(), profile, applications }, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "kandid-dossiers.json";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
   };
 
   return (
-    <div className="app-shell">
-      {menuOpen ? (
-        <div
-          className="sidebar-backdrop"
-          onClick={() => setMenuOpen(false)}
-          aria-hidden="true"
-        />
-      ) : null}
-
-      <div className="kd-frame">
-        <aside className={`sidebar${menuOpen ? " open" : ""}`} aria-label="Barre latérale">
-          <div className="side-head">
+    <ShellSearchContext.Provider value={{ query, setQuery }}>
+      <div className="app-shell">
+        <header className="kb-top">
+          <span className="kb-mobile-brand">
             <Logo href="/dashboard" />
-            <button
-              type="button"
-              className="icon-btn hamburger side-close"
-              onClick={() => setMenuOpen(false)}
-              aria-label="Fermer le menu"
-            >
-              <X size={16} />
-            </button>
-          </div>
+          </span>
 
-          <div className="side-profile">
-            <span className="side-avatar-ring">
-              <span className="side-avatar">{initials(profile.name)}</span>
-            </span>
-            <strong>{profile.name}</strong>
-            <small>{profile.email}</small>
-          </div>
-
-          <nav className="side-nav" aria-label="Navigation principale">
-            {NAV.map((item) => {
+          <nav className="kb-tabs" aria-label="Navigation principale">
+            {NAV.slice(0, 3).map((item) => {
               const Icon = item.icon;
               const active = item.href === "/dashboard" ? isHome : pathname.startsWith(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`side-link${active ? " active" : ""}`}
+                  className={`kb-tab${active ? " active" : ""}`}
                   aria-current={active ? "page" : undefined}
                 >
-                  <Icon size={18} strokeWidth={1.9} />
+                  <Icon size={16} strokeWidth={2} />
                   <span>{item.label}</span>
-                  {item.href === "/dashboard/candidatures" ? (
-                    <span className="count">{applications.length}</span>
-                  ) : null}
                 </Link>
               );
             })}
           </nav>
 
-          <div className="side-foot">
-            <div className="side-active">
-              <div className="side-active-head">
-                <span className="side-foot-label">Dossiers actifs</span>
-                <button
-                  type="button"
-                  className="icon-btn side-logout"
-                  onClick={signOut}
-                  aria-label="Se déconnecter"
-                  title="Se déconnecter"
-                >
-                  <LogOut size={14} />
-                </button>
-              </div>
-              <div className="side-stack">
-                {stacked.map((org) => (
-                  <span key={org.name} className={`side-chip ${org.type}`} title={org.name}>
-                    {org.label}
-                  </span>
-                ))}
-                {moreOrgs > 0 ? <span className="side-chip more">+{moreOrgs}</span> : null}
-                {stacked.length === 0 ? (
-                  <span className="side-stack-empty">Aucun dossier en cours</span>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="side-journey">
-              <WorldMap variant="sidebar" />
-            </div>
-          </div>
-        </aside>
-
-        <div className="main-col">
-          <header className={`topbar${isHome ? " topbar-min" : ""}`}>
-            <button
-              type="button"
-              className="icon-btn hamburger"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Ouvrir le menu"
-            >
-              <Menu size={18} />
-            </button>
-            <div className="topbar-title">
-              <h1>{page.title}</h1>
-              <div className="crumb">{crumb}</div>
-            </div>
-            <div className="topbar-right">
-              <button type="button" className="icon-btn topbar-bell" aria-label="Notifications">
-                <Bell size={16} />
+          <label className="kb-search">
+            <Search size={15} aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !isHome) router.push("/dashboard");
+              }}
+              placeholder={isHome ? "Rechercher un poste, une ville…" : "Rechercher un dossier…"}
+              aria-label="Rechercher un dossier"
+            />
+            {query ? (
+              <button
+                type="button"
+                className="kb-search-clear"
+                onClick={() => setQuery("")}
+                aria-label="Effacer la recherche"
+              >
+                <X size={13} />
               </button>
-              <ProfileSelector />
+            ) : null}
+          </label>
+
+          <div className="kb-focus" role="group" aria-label="Profil de suivi">
+            {FOCUS_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className={focus === option.value ? "active" : ""}
+                aria-pressed={focus === option.value}
+                onClick={() => setFocus(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="kb-top-actions">
+            <Link
+              href="/dashboard/candidatures"
+              className="kb-icon-btn"
+              aria-label="Voir les dossiers à traiter"
+              title="Notifications"
+            >
+              <Bell size={16} />
+              {hasAlerts ? <span className="kb-dot" /> : null}
+            </Link>
+            <Link
+              href="/dashboard/parametres"
+              className="kb-icon-btn kb-gear"
+              aria-label="Paramètres"
+              title="Paramètres"
+            >
+              <Settings size={16} />
+            </Link>
+            <button type="button" className="kb-export" onClick={exportData}>
+              <Download size={14} />
+              Exporter
+            </button>
+            <Link href="/dashboard/candidatures" className="kb-new">
+              <Plus size={15} />
+              Nouvelle candidature
+            </Link>
+            <span className="kb-mobile-profile">
+              <ProfileMenu align="top" />
+            </span>
+          </div>
+        </header>
+
+        <div className="kb-body">
+          <aside className="kb-rail" aria-label="Barre latérale">
+            <Link href="/dashboard" className="kb-logo" aria-label="Kandid — Tableau de bord">
+              K<span>.</span>
+            </Link>
+
+            <nav className="kb-rail-nav" aria-label="Sections">
+              {NAV.map((item) => {
+                const Icon = item.icon;
+                const active = item.href === "/dashboard" ? isHome : pathname.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`kb-rail-link${active ? " active" : ""}`}
+                    aria-label={item.label}
+                    aria-current={active ? "page" : undefined}
+                    title={item.label}
+                  >
+                    <Icon size={19} strokeWidth={1.9} />
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <div className="kb-rail-profile">
+              <ProfileMenu align="rail" />
             </div>
-          </header>
+          </aside>
 
           <main className="content">{children}</main>
         </div>
       </div>
-    </div>
+    </ShellSearchContext.Provider>
   );
 }
 
