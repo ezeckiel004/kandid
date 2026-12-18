@@ -1,0 +1,570 @@
+/* ==================================================================
+   Kandid — Pages secondaires du tableau de bord (thème clair)
+   Palette : Ink #0B0F14, Navy #0B1A5C, Royal #2F5BFF,
+   Lime #D4F53C, White #FFFFFF.
+   ================================================================== */
+
+/* ------------------------------ Pages secondaires : thème clair ------------------------------ */
+
+.app-shell .page-head h2,
+.app-shell .kb-page-title h1,
+.app-shell .kb-month-label {
+  color: #0b0f14;
+}
+
+.app-shell .page-head p,
+.app-shell .kb-page-title p {
+  color: #5b6474;
+}
+
+.app-shell .content .kb-kicker.lime {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #0b0f14;
+}
+
+.app-shell .content .kb-kicker.lime::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d4f53c;
+  box-shadow: 0 0 0 1px rgba(11, 15, 20, 0.55);
+}
+
+.app-shell .kb-kicker.royal,
+.app-shell .kb-kicker.green {
+  color: #2f5bff;
+}
+
+.app-shell .kb-round.dark {
+  border-color: rgba(11, 15, 20, 0.12);
+  background: #ffffff;
+  color: #333c4c;
+}
+
+.app-shell .kb-round.dark:hover {
+  background: #0b0f14;
+  border-color: #0b0f14;
+  color: #d4f53c;
+}
+
+.app-shell .kb-pill-btn {
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid rgba(11, 15, 20, 0.12);
+  background: #ffffff;
+  color: #0b0f14;
+  font-weight: 600;
+}
+
+.app-shell .kb-pill-btn:hover {
+  background: #0b0f14;
+  border-color: #0b0f14;
+  color: #ffffff;
+}
+
+.app-shell .kb-subtabs {
+  background: #ffffff;
+  border: 1px solid rgba(11, 15, 20, 0.08);
+  padding: 3px;
+  border-radius: 999px;
+}
+
+.app-shell .kb-subtabs button {
+  color: #5b6474;
+}
+
+.app-shell .kb-subtabs button:hover {
+  color: #0b0f14;
+}
+
+.app-shell .kb-subtabs button.active {
+  background: #0b0f14;
+  color: #ffffff;
+}
+
+.app-shell .kb-subtabs button b {
+  background: rgba(11, 15, 20, 0.07);
+  color: inherit;
+}
+
+.app-shell .kb-subtabs button.active b {
+  background: rgba(255, 255, 255, 0.18);
+  color: #d4f53c;
+}
+
+.app-shell .kb-board .kb-card,
+.app-shell .kb-kpi {
+  border: 1px solid rgba(11, 15, 20, 0.06);
+  box-shadow: 0 18px 38px -30px rgba(11, 15, 20, 0.4);
+}
+
+.app-shell .kb-kpi-ico.lime {
+  box-shadow: none;
+  border: 1px solid rgba(11, 15, 20, 0.14);
+}
+
+.app-shell .kb-rel-card.sel {
+  box-shadow:
+    0 0 0 3px rgba(47, 91, 255, 0.14),
+    0 18px 38px -30px rgba(11, 15, 20, 0.4);
+}
+
+.app-shell .kb-notice.ok {
+  background: #f4fad4;
+  border: 1px solid rgba(11, 15, 20, 0.14);
+  color: #3d4c00;
+}
+
+.app-shell .kb-notice.error {
+  background: #fdecef;
+  border: 1px solid rgba(224, 69, 95, 0.3);
+  color: #b81e39;
+}
+
+.app-shell .kb-notif-foot {
+  border-top-color: rgba(11, 15, 20, 0.12);
+}
+
+/* Candidatures */
+
+.app-shell .glass,
+.app-shell .table-card,
+.app-shell .chat-card,
+.app-shell .aside-card,
+.app-shell .settings-card {
+  background: #ffffff;
+  border: 1px solid rgba(11, 15, 20, 0.07);
+  box-shadow: 0 18px 38px -32px rgba(11, 15, 20, 0.35);
+  border-radius: 20px;
+}
+
+.app-shell .glass-hover:hover {
+  border-color: rgba(47, 91, 255, 0.45);
+}
+
+.app-shell .input,
+.app-shell .select,
+.app-shell .textarea {
+  background: #f7f9fc;
+  border: 1px solid rgba(11, 15, 20, 0.1);
+  color: #0b0f14;
+}
+
+.app-shell .input::placeholder,
+.app-shell .textarea::placeholder {
+  color: #8a94a3;
+}
+
+.app-shell .input:focus,
+.app-shell .select:focus,
+.app-shell .textarea:focus {
+  background: #ffffff;
+  border-color: #2f5bff;
+  box-shadow: 0 0 0 3px rgba(47, 91, 255, 0.16);
+}
+
+.app-shell .search {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.app-shell .search svg {
+  color: #2f5bff;
+}
+
+.app-shell .segmented {
+  background: #ffffff;
+  border: 1px solid rgba(11, 15, 20, 0.08);
+  border-radius: 999px;
+}
+
+.app-shell .segmented button {
+  color: #5b6474;
+}
+
+.app-shell .segmented button:hover {
+  color: #0b0f14;
+}
+
+.app-shell .segmented button.active {
+  background: #0b0f14;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.app-shell .chip {
+  background: #ffffff;
+  border: 1px solid rgba(11, 15, 20, 0.1);
+  color: #3a4353;
+}
+
+.app-shell .chip:hover {
+  border-color: rgba(11, 15, 20, 0.25);
+  color: #0b0f14;
+}
+
+.app-shell .chip.active {
+  background: #d4f53c;
+  border-color: #b9d92e;
+  color: #0b0f14;
+  font-weight: 700;
+}
+
+.app-shell .app-table thead th {
+  background: #f7f9fc;
+  color: #5b6474;
+  border-bottom: 1px solid rgba(11, 15, 20, 0.07);
+  font-weight: 700;
+}
+
+.app-shell .app-table tbody td {
+  border-color: rgba(11, 15, 20, 0.06);
+  color: #0b0f14;
+}
+
+.app-shell .app-table tbody tr:hover {
+  background: #f7f9fc;
+}
+
+.app-shell .org-cell strong {
+  font-weight: 700;
+  color: #0b0f14;
+}
+
+.app-shell .org-cell small,
+.app-shell .app-table .date-cell {
+  color: #5b6474;
+}
+
+.app-shell .table-foot {
+  border-top-color: rgba(11, 15, 20, 0.07);
+  color: #5b6474;
+}
+
+.app-shell .row-actions button {
+  color: #5b6474;
+}
+
+.app-shell .row-actions button:hover {
+  color: #0b0f14;
+  background: #f1f3f7;
+  border-color: rgba(11, 15, 20, 0.08);
+}
+
+.app-shell .row-actions button.danger:hover {
+  color: #c22440;
+  background: #fdecef;
+  border-color: rgba(224, 69, 95, 0.25);
+}
+
+.app-shell .status-select {
+  background-color: #ffffff;
+  border: 1px solid rgba(11, 15, 20, 0.12);
+  color: #0b0f14;
+  font-weight: 600;
+}
+
+.app-shell .status-select:focus {
+  border-color: #2f5bff;
+  box-shadow: 0 0 0 3px rgba(47, 91, 255, 0.16);
+}
+
+.app-shell .kanban-col {
+  background: #f7f9fc;
+  border: 1px solid rgba(11, 15, 20, 0.07);
+}
+
+.app-shell .kanban-head .n {
+  background: #ffffff;
+  border: 1px solid rgba(11, 15, 20, 0.08);
+  color: #5b6474;
+}
+
+.app-shell .kanban-card {
+  background: #ffffff;
+  border: 1px solid rgba(11, 15, 20, 0.08);
+  color: #0b0f14;
+  box-shadow: 0 10px 22px -20px rgba(11, 15, 20, 0.4);
+}
+
+.app-shell .kanban-card:hover {
+  border-color: rgba(47, 91, 255, 0.5);
+}
+
+.app-shell .progress-line {
+  background: rgba(11, 15, 20, 0.08);
+}
+
+.app-shell .modal {
+  background: #ffffff;
+  border: 1px solid rgba(11, 15, 20, 0.1);
+  box-shadow: 0 40px 80px -30px rgba(11, 15, 20, 0.5);
+}
+
+.app-shell .overlay {
+  background: rgba(11, 15, 20, 0.6);
+}
+
+.app-shell .btn-ghost {
+  background: #ffffff;
+  border: 1px solid rgba(11, 15, 20, 0.12);
+  color: #0b0f14;
+}
+
+.app-shell .btn-ghost:hover {
+  background: #f7f9fc;
+  border-color: rgba(11, 15, 20, 0.3);
+}
+
+.app-shell .badge.status-brouillon {
+  color: #3a4353;
+  background: #eef0f4;
+  border-color: rgba(11, 15, 20, 0.1);
+}
+
+.app-shell .badge.status-envoyee {
+  color: #2447d6;
+  background: #eef2ff;
+  border-color: rgba(47, 91, 255, 0.25);
+}
+
+.app-shell .badge.status-relancee {
+  color: #0b1a5c;
+  background: #e7ebff;
+  border-color: rgba(11, 26, 92, 0.2);
+}
+
+.app-shell .badge.status-entretien {
+  color: #ffffff;
+  background: #0b1a5c;
+  border-color: #0b1a5c;
+}
+
+.app-shell .badge.status-offre {
+  color: #0b0f14;
+  background: #d4f53c;
+  border-color: #d4f53c;
+}
+
+.app-shell .badge.status-refus {
+  color: #c22440;
+  background: #fdecef;
+  border-color: rgba(224, 69, 95, 0.3);
+}
+
+.app-shell .badge.type-emploi {
+  color: #2447d6;
+  background: #eef2ff;
+  border-color: rgba(47, 91, 255, 0.25);
+}
+
+.app-shell .badge.type-bourse {
+  color: #3d4c00;
+  background: #f4fad4;
+  border-color: rgba(11, 15, 20, 0.14);
+}
+
+.app-shell .badge.type-programme {
+  color: #ffffff;
+  background: #0b1a5c;
+  border-color: #0b1a5c;
+}
+
+/* Assistant */
+
+.app-shell .chat-head {
+  border-bottom-color: rgba(11, 15, 20, 0.07);
+}
+
+.app-shell .chat-head strong {
+  color: #0b0f14;
+  font-weight: 700;
+}
+
+.app-shell .live-dot {
+  background: #2f5bff;
+  box-shadow: none;
+}
+
+.app-shell .icon-btn {
+  background: #ffffff;
+  border: 1px solid rgba(11, 15, 20, 0.1);
+  color: #0b0f14;
+}
+
+.app-shell .icon-btn:hover {
+  background: #f7f9fc;
+  border-color: #2f5bff;
+  color: #2f5bff;
+}
+
+.app-shell .msg.assistant .bubble {
+  background: #f4f6fb;
+  border: 1px solid rgba(11, 15, 20, 0.06);
+  color: #0b0f14;
+  border-radius: 14px 14px 14px 4px;
+}
+
+.app-shell .msg.user .bubble {
+  background: #2f5bff;
+  border: 1px solid transparent;
+  color: #ffffff;
+  border-radius: 14px 14px 4px 14px;
+}
+
+.app-shell .msg .mini-avatar {
+  background: #d4f53c;
+  color: #0b0f14;
+}
+
+.app-shell .msg.user .mini-avatar {
+  background: #0b1a5c;
+  color: #ffffff;
+}
+
+.app-shell .chat-input-zone {
+  border-top-color: rgba(11, 15, 20, 0.07);
+}
+
+.app-shell .suggestion {
+  background: #ffffff;
+  border: 1px solid rgba(11, 15, 20, 0.1);
+  border-radius: 999px;
+  color: #333c4c;
+}
+
+.app-shell .suggestion:hover {
+  border-color: #2f5bff;
+  background: #eef2ff;
+  color: #0b0f14;
+}
+
+.app-shell .composer {
+  background: #f7f9fc;
+  border: 1px solid rgba(11, 15, 20, 0.1);
+  border-radius: 16px;
+}
+
+.app-shell .composer:focus-within {
+  background: #ffffff;
+  border-color: #2f5bff;
+  box-shadow: 0 0 0 3px rgba(47, 91, 255, 0.14);
+}
+
+.app-shell .composer textarea {
+  color: #0b0f14;
+}
+
+.app-shell .send-btn {
+  background: #d4f53c;
+  color: #0b0f14;
+  border-radius: 12px;
+}
+
+.app-shell .send-btn:hover {
+  background: #e2fb6e;
+}
+
+.app-shell .prompt-btn {
+  background: #f7f9fc;
+  border: 1px solid rgba(11, 15, 20, 0.08);
+  border-radius: 12px;
+  color: #333c4c;
+}
+
+.app-shell .prompt-btn:hover {
+  border-color: #2f5bff;
+  background: #eef2ff;
+  color: #0b0f14;
+}
+
+.app-shell .prompt-btn svg {
+  color: #2f5bff;
+}
+
+.app-shell .aside-card h4 {
+  color: #0b0f14;
+  font-weight: 700;
+}
+
+.app-shell .tip {
+  color: #5b6474;
+}
+
+.app-shell .tip b {
+  color: #0b0f14;
+  font-weight: 700;
+}
+
+/* Paramètres */
+
+.app-shell .settings-card h3 {
+  color: #0b0f14;
+  font-weight: 800;
+}
+
+.app-shell .avatar-row {
+  border-bottom-color: rgba(11, 15, 20, 0.07);
+}
+
+.app-shell .avatar-row strong {
+  color: #0b0f14;
+  font-weight: 700;
+}
+
+.app-shell .setting-row {
+  border-color: rgba(11, 15, 20, 0.07);
+}
+
+.app-shell .setting-row strong {
+  color: #0b0f14;
+  font-weight: 600;
+}
+
+.app-shell .theme-opt {
+  background: #f7f9fc;
+  border: 1px solid rgba(11, 15, 20, 0.1);
+  color: #5b6474;
+}
+
+.app-shell .theme-opt.active {
+  border-color: #2f5bff;
+  color: #0b0f14;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(47, 91, 255, 0.18);
+}
+
+.app-shell .theme-swatch.dark {
+  background: linear-gradient(140deg, #0b0f14, #121823 60%, #0b1a5c);
+}
+
+.app-shell .theme-swatch.light {
+  background: linear-gradient(140deg, #ffffff, #f4f6fb 60%, #eef2ff);
+}
+
+.app-shell .switch {
+  background: rgba(11, 15, 20, 0.14);
+  border-color: transparent;
+}
+
+.app-shell .switch::after {
+  background: #ffffff;
+}
+
+.app-shell .switch.on {
+  background: #d4f53c;
+  border-color: #b9d92e;
+}
+
+.app-shell .switch.on::after {
+  background: #0b0f14;
+}
+
+.app-shell .saved-toast {
+  background: #0b0f14;
+  color: #d4f53c;
+}

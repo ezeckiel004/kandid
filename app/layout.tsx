@@ -14,6 +14,8 @@ import "./kandid-cards.css";
 import "./kandid-pages.css";
 import "./kandid-insights.css";
 import "./kandid-secondary.css";
+import "./kandid-dash.css";
+import "./kandid-dash-pages.css";
 
 export const metadata: Metadata = {
   title: "Kandid — Suivi de candidatures et de bourses",
