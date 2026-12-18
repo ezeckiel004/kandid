@@ -251,7 +251,7 @@ export default function HomePage() {
                         ["L", "14"],
                         ["M", "15"],
                         ["M", "16"],
-                        ["E", "17"],
+                        ["J", "17"],
                         ["V", "18"],
                       ].map(([day, date], i) => (
                         <span key={date} className={i === 4 ? "on" : undefined}>
