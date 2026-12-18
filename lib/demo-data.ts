@@ -11,6 +11,12 @@ export const DEMO_PROFILE: Profile = {
   city: "Lyon, France",
   targetRole: "Développeur web",
   headline: "À la recherche d'un poste à distance ou d'une bourse en IA",
+  phone: "",
+  skills: "React, Next.js, TypeScript, Node.js",
+  experience: "Développeur Full Stack — Entreprise Exemple (2024-2026) : applications web React et API Node.js.",
+  education: "Master informatique — Université Exemple (2022-2024)",
+  languages: "Français (courant), Anglais (B2)",
+  cvSummary: "Exemple de profil de démonstration, sans donnée personnelle réelle.",
 };
 
 export const DEMO_APPLICATIONS: Application[] = [

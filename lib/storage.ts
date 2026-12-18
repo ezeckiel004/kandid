@@ -63,7 +63,22 @@ export const storage = {
     return DEMO_APPLICATIONS;
   },
 
-  loadProfile: (): Profile => read(KEYS.profile, DEMO_PROFILE),
+  loadProfile: (): Profile => {
+    const saved = read<Partial<Profile>>(KEYS.profile, {});
+    return {
+      name: saved.name ?? DEMO_PROFILE.name,
+      email: saved.email ?? DEMO_PROFILE.email,
+      city: saved.city ?? DEMO_PROFILE.city,
+      targetRole: saved.targetRole ?? DEMO_PROFILE.targetRole,
+      headline: saved.headline ?? DEMO_PROFILE.headline,
+      phone: saved.phone ?? "",
+      skills: saved.skills ?? "",
+      experience: saved.experience ?? "",
+      education: saved.education ?? "",
+      languages: saved.languages ?? "",
+      cvSummary: saved.cvSummary ?? "",
+    };
+  },
   saveProfile: (profile: Profile): void => write(KEYS.profile, profile),
 
   loadPreferences: (): Preferences =>

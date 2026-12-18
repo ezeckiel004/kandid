@@ -52,6 +52,12 @@ const EMPTY_PROFILE: Profile = {
   city: "",
   targetRole: "",
   headline: "",
+  phone: "",
+  skills: "",
+  experience: "",
+  education: "",
+  languages: "",
+  cvSummary: "",
 };
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
