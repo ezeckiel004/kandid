@@ -4,8 +4,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  BarChart3,
   Bell,
+  BellRing,
   Briefcase,
+  CalendarDays,
   Download,
   LayoutDashboard,
   Layers,
@@ -28,18 +31,39 @@ import { ShellSearchContext } from "./shell-search";
 import { storage } from "@/lib/storage";
 import { daysUntil } from "@/lib/format";
 
-const NAV = [
-  { href: "/dashboard", label: "Tableau de bord", icon: LayoutDashboard },
-  { href: "/dashboard/candidatures", label: "Candidatures", icon: Briefcase },
-  { href: "/dashboard/assistant", label: "Assistant IA", icon: Sparkles },
+interface NavItem {
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  /** Onglet affiché dans la barre haute. */
+  tab?: boolean;
+  /** Entrée affichée dans la barre du bas sur mobile (5 maximum). */
+  mobile?: boolean;
+}
+
+const NAV: NavItem[] = [
+  { href: "/dashboard", label: "Tableau de bord", icon: LayoutDashboard, tab: true, mobile: true },
+  { href: "/dashboard/candidatures", label: "Candidatures", icon: Briefcase, tab: true, mobile: true },
+  { href: "/dashboard/calendrier", label: "Calendrier", icon: CalendarDays, tab: true, mobile: true },
+  { href: "/dashboard/relances", label: "Relances", icon: BellRing, tab: true, mobile: true },
+  { href: "/dashboard/statistiques", label: "Statistiques", icon: BarChart3 },
+  { href: "/dashboard/assistant", label: "Assistant IA", icon: Sparkles, tab: true, mobile: true },
   { href: "/dashboard/parametres", label: "Paramètres", icon: Settings },
 ];
+
+const TABS = NAV.filter((item) => item.tab);
+const RAIL = NAV;
+const MOBILE_NAV = NAV.filter((item) => item.mobile);
 
 const FOCUS_OPTIONS: { value: Focus; label: string }[] = [
   { value: "tous", label: "Tous" },
   { value: "emploi", label: "Emploi" },
   { value: "bourses", label: "Bourses" },
 ];
+
+function isActivePath(pathname: string, href: string): boolean {
+  return href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href);
+}
 
 function ProfileMenu({ align }: { align: "rail" | "top" }) {
   const { focus, setFocus, profile } = useAppState();
@@ -94,22 +118,40 @@ function ProfileMenu({ align }: { align: "rail" | "top" }) {
                 setOpen(false);
               }}
             >
-              <Layers size={14} />
+              <Layers size={14} aria-hidden="true" />
               {FOCUS_LABELS[option.value]}
             </button>
           ))}
           <div className="kb-menu-sep" />
+          <Link
+            href="/dashboard/statistiques"
+            className="kb-menu-item kb-menu-extra"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+          >
+            <BarChart3 size={14} aria-hidden="true" />
+            Statistiques
+          </Link>
+          <Link
+            href="/dashboard/calendrier"
+            className="kb-menu-item kb-menu-extra"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+          >
+            <CalendarDays size={14} aria-hidden="true" />
+            Calendrier
+          </Link>
           <Link
             href="/dashboard/parametres"
             className="kb-menu-item"
             role="menuitem"
             onClick={() => setOpen(false)}
           >
-            <Settings size={14} />
+            <Settings size={14} aria-hidden="true" />
             Gérer mon profil
           </Link>
           <button type="button" role="menuitem" onClick={signOut}>
-            <LogOut size={14} />
+            <LogOut size={14} aria-hidden="true" />
             Se déconnecter
           </button>
         </div>
@@ -130,17 +172,33 @@ function Shell({ children }: { children: ReactNode }) {
     setQuery("");
   }, [pathname]);
 
-  const hasAlerts = applications.some((application) => {
+  const alertCount = applications.filter((application) => {
     if (application.status === "offre" || application.status === "refus") return false;
     const deadlineDays = daysUntil(application.deadline);
     const followDays = daysUntil(application.nextFollowUp);
-    const deadlineSoon = deadlineDays !== null && deadlineDays <= 3;
+    const deadlineSoon = deadlineDays !== null && deadlineDays >= 0 && deadlineDays <= 3;
     const followSoon = followDays !== null && followDays <= 3;
     return deadlineSoon || followSoon;
-  });
+  }).length;
+
+  const overdueFollowCount = applications.filter((application) => {
+    if (
+      application.status === "offre" ||
+      application.status === "refus" ||
+      application.status === "relancee"
+    ) {
+      return false;
+    }
+    const days = daysUntil(application.nextFollowUp);
+    return days !== null && days < 0;
+  }).length;
 
   const exportData = () => {
-    const payload = JSON.stringify({ exportedAt: new Date().toISOString(), profile, applications }, null, 2);
+    const payload = JSON.stringify(
+      { exportedAt: new Date().toISOString(), profile, applications },
+      null,
+      2,
+    );
     const blob = new Blob([payload], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
@@ -161,9 +219,9 @@ function Shell({ children }: { children: ReactNode }) {
           </span>
 
           <nav className="kb-tabs" aria-label="Navigation principale">
-            {NAV.slice(0, 3).map((item) => {
+            {TABS.map((item) => {
               const Icon = item.icon;
-              const active = item.href === "/dashboard" ? isHome : pathname.startsWith(item.href);
+              const active = isActivePath(pathname, item.href);
               return (
                 <Link
                   key={item.href}
@@ -171,7 +229,7 @@ function Shell({ children }: { children: ReactNode }) {
                   className={`kb-tab${active ? " active" : ""}`}
                   aria-current={active ? "page" : undefined}
                 >
-                  <Icon size={16} strokeWidth={2} />
+                  <Icon size={15} strokeWidth={2} aria-hidden="true" />
                   <span>{item.label}</span>
                 </Link>
               );
@@ -187,7 +245,7 @@ function Shell({ children }: { children: ReactNode }) {
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !isHome) router.push("/dashboard");
               }}
-              placeholder={isHome ? "Rechercher un poste, une ville…" : "Rechercher un dossier…"}
+              placeholder={isHome ? "Poste, ville, organisme…" : "Rechercher un dossier…"}
               aria-label="Rechercher un dossier"
             />
             {query ? (
@@ -197,7 +255,7 @@ function Shell({ children }: { children: ReactNode }) {
                 onClick={() => setQuery("")}
                 aria-label="Effacer la recherche"
               >
-                <X size={13} />
+                <X size={13} aria-hidden="true" />
               </button>
             ) : null}
           </label>
@@ -218,13 +276,21 @@ function Shell({ children }: { children: ReactNode }) {
 
           <div className="kb-top-actions">
             <Link
-              href="/dashboard/candidatures"
+              href="/dashboard/calendrier"
               className="kb-icon-btn"
-              aria-label="Voir les dossiers à traiter"
+              aria-label={
+                alertCount > 0
+                  ? `Notifications : ${alertCount} échéance${alertCount > 1 ? "s" : ""} proche${alertCount > 1 ? "s" : ""}`
+                  : "Notifications : aucune échéance proche"
+              }
               title="Notifications"
             >
-              <Bell size={16} />
-              {hasAlerts ? <span className="kb-dot" /> : null}
+              <Bell size={16} aria-hidden="true" />
+              {alertCount > 0 ? (
+                <span className="kb-count" aria-hidden="true">
+                  {alertCount}
+                </span>
+              ) : null}
             </Link>
             <Link
               href="/dashboard/parametres"
@@ -232,15 +298,15 @@ function Shell({ children }: { children: ReactNode }) {
               aria-label="Paramètres"
               title="Paramètres"
             >
-              <Settings size={16} />
+              <Settings size={16} aria-hidden="true" />
             </Link>
-            <button type="button" className="kb-export" onClick={exportData}>
-              <Download size={14} />
-              Exporter
+            <button type="button" className="kb-export" onClick={exportData} title="Exporter les dossiers en JSON">
+              <Download size={14} aria-hidden="true" />
+              <span>Exporter</span>
             </button>
             <Link href="/dashboard/candidatures" className="kb-new">
-              <Plus size={15} />
-              Nouvelle candidature
+              <Plus size={15} aria-hidden="true" />
+              <span>Nouvelle candidature</span>
             </Link>
             <span className="kb-mobile-profile">
               <ProfileMenu align="top" />
@@ -255,19 +321,28 @@ function Shell({ children }: { children: ReactNode }) {
             </Link>
 
             <nav className="kb-rail-nav" aria-label="Sections">
-              {NAV.map((item) => {
+              {RAIL.map((item) => {
                 const Icon = item.icon;
-                const active = item.href === "/dashboard" ? isHome : pathname.startsWith(item.href);
+                const active = isActivePath(pathname, item.href);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     className={`kb-rail-link${active ? " active" : ""}`}
-                    aria-label={item.label}
+                    aria-label={
+                      item.href === "/dashboard/relances" && overdueFollowCount > 0
+                        ? `${item.label} — ${overdueFollowCount} en retard`
+                        : item.label
+                    }
                     aria-current={active ? "page" : undefined}
                     title={item.label}
                   >
-                    <Icon size={19} strokeWidth={1.9} />
+                    <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
+                    {item.href === "/dashboard/relances" && overdueFollowCount > 0 ? (
+                      <span className="kb-rail-count" aria-hidden="true">
+                        {overdueFollowCount}
+                      </span>
+                    ) : null}
                   </Link>
                 );
               })}
@@ -280,6 +355,24 @@ function Shell({ children }: { children: ReactNode }) {
 
           <main className="content">{children}</main>
         </div>
+
+        <nav className="kb-bottom-nav" aria-label="Navigation mobile">
+          {MOBILE_NAV.map((item) => {
+            const Icon = item.icon;
+            const active = isActivePath(pathname, item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`kb-bottom-link${active ? " active" : ""}`}
+                aria-current={active ? "page" : undefined}
+              >
+                <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
+                <span>{item.href === "/dashboard" ? "Accueil" : item.label.replace(" IA", "")}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
     </ShellSearchContext.Provider>
   );
