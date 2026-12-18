@@ -49,7 +49,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [applications, setApplications] = useState<Application[]>(DEMO_APPLICATIONS);
   const [profile, setProfileState] = useState<Profile>(DEMO_PROFILE);
   const [preferences, setPreferencesState] = useState<Preferences>({
-    theme: "dark",
+    theme: "light",
     notifications: true,
     weeklyDigest: false,
   });

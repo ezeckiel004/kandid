@@ -45,7 +45,7 @@ export const storage = {
 
   loadPreferences: (): Preferences =>
     read<Preferences>(KEYS.preferences, {
-      theme: "dark",
+      theme: "light",
       notifications: true,
       weeklyDigest: false,
     }),
