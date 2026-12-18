@@ -27,6 +27,12 @@ export interface Profile {
   city: string;
   targetRole: string;
   headline: string;
+  phone: string;
+  skills: string;
+  experience: string;
+  education: string;
+  languages: string;
+  cvSummary: string;
 }
 
 export interface Preferences {

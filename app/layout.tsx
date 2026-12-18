@@ -21,6 +21,7 @@ import "./kandid-landing-sections.css";
 import "./kandid-auth.css";
 import "./kandid-code.css";
 import "./kandid-media.css";
+import "./kandid-cv.css";
 import "./kandid-theme.css";
 
 export const metadata: Metadata = {

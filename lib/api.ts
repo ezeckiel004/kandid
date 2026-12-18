@@ -131,6 +131,31 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
+  extractCv: (input: {
+    fileName: string;
+    mimeType: "application/pdf" | "image/jpeg" | "image/png" | "image/webp";
+    data: string;
+  }) =>
+    request<{
+      profile: Profile;
+      cv: {
+        name: string;
+        email: string;
+        phone: string;
+        city: string;
+        targetRole: string;
+        headline: string;
+        skills: string;
+        experience: string;
+        education: string;
+        languages: string;
+        summary: string;
+      };
+    }>("/profile/cv", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
   me: () => request<MeResponse>("/auth/me"),
 
   listApplications: () => request<{ applications: Application[] }>("/applications"),
