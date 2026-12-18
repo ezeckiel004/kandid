@@ -138,3 +138,331 @@
   font-size: 12px;
   color: #b42318;
 }
+
+/* ------------------------------------------------------------------
+   Modales et tiroir du tableau de bord (thème clair Kandid)
+   Palette : Ink #0B0F14, Navy #0B1A5C, Royal #2F5BFF, Lime #D4F53C
+   ------------------------------------------------------------------ */
+
+.app-shell .overlay {
+  background: rgba(11, 15, 20, 0.5);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.app-shell .drawer {
+  width: min(500px, 100%);
+  height: 100dvh;
+  background: #ffffff;
+  color: #0b0f14;
+  color-scheme: light;
+  border-left: 1px solid rgba(11, 15, 20, 0.08);
+  box-shadow: -30px 0 80px -40px rgba(11, 15, 20, 0.45);
+}
+
+.app-shell .drawer-head {
+  align-items: flex-start;
+  padding: 24px 26px 18px;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(11, 15, 20, 0.07);
+}
+
+.app-shell .drawer-head h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: #0b0f14;
+}
+
+.app-shell .drawer-head p {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #5b6474;
+}
+
+.app-shell .drawer-head .icon-btn {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f4f6fb;
+  border: 1px solid rgba(11, 15, 20, 0.08);
+  color: #0b0f14;
+}
+
+.app-shell .drawer-head .icon-btn:hover {
+  background: #0b0f14;
+  border-color: #0b0f14;
+  color: #d4f53c;
+}
+
+.app-shell .drawer-body {
+  padding: 20px 26px 24px;
+  gap: 16px;
+  align-content: start;
+  background: #ffffff;
+}
+
+.app-shell .drawer .field {
+  gap: 7px;
+}
+
+.app-shell .drawer .field label {
+  color: #333c4c;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.app-shell .drawer .field .hint {
+  color: #8a94a3;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.app-shell .drawer .input,
+.app-shell .drawer .select,
+.app-shell .drawer .textarea {
+  min-height: 46px;
+  padding: 12px 13px;
+  background: #f7f9fc;
+  border: 1px solid rgba(11, 15, 20, 0.12);
+  border-radius: 12px;
+  color: #0b0f14;
+  font-size: 14px;
+}
+
+.app-shell .drawer .textarea {
+  min-height: 0;
+  resize: vertical;
+}
+
+.app-shell .drawer .input::placeholder,
+.app-shell .drawer .textarea::placeholder {
+  color: #8a94a3;
+}
+
+.app-shell .drawer .input:hover,
+.app-shell .drawer .select:hover,
+.app-shell .drawer .textarea:hover {
+  border-color: rgba(11, 15, 20, 0.24);
+}
+
+.app-shell .drawer .input:focus,
+.app-shell .drawer .select:focus,
+.app-shell .drawer .textarea:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #2f5bff;
+  box-shadow: 0 0 0 3px rgba(47, 91, 255, 0.16);
+}
+
+.app-shell .drawer .select {
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5l5-5' stroke='%230B0F14' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+}
+
+.app-shell .drawer .error-text,
+.app-shell .modal .error-text {
+  color: #b42318;
+}
+
+/* Bloc « Importer une offre » */
+.app-shell .drawer .offer-import {
+  padding: 12px;
+  background: #f4f6fb;
+  border: 1px solid rgba(47, 91, 255, 0.16);
+  border-radius: 16px;
+}
+
+.app-shell .drawer .offer-import-head .btn {
+  height: 38px;
+  padding: 0 15px;
+  background: #ffffff;
+  border: 1px solid rgba(11, 15, 20, 0.1);
+  color: #0b0f14;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 8px 18px -14px rgba(11, 15, 20, 0.55);
+}
+
+.app-shell .drawer .offer-import-head .btn svg {
+  color: #2f5bff;
+}
+
+.app-shell .drawer .offer-import-head .btn:hover {
+  background: #ffffff;
+  border-color: #2f5bff;
+  color: #2f5bff;
+}
+
+.app-shell .drawer .offer-import-info {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f4fad4;
+  border: 1px solid rgba(11, 15, 20, 0.08);
+  color: #3d4c00;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.app-shell .drawer .offer-import-panel {
+  padding: 12px;
+  gap: 9px;
+  background: #ffffff;
+  border: 1px solid rgba(11, 15, 20, 0.08);
+  border-radius: 14px;
+}
+
+.app-shell .drawer .offer-import-panel label {
+  color: #333c4c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.app-shell .drawer .offer-import-actions .btn {
+  height: 38px;
+  padding: 0 15px;
+  font-size: 12.5px;
+}
+
+/* Pied du tiroir */
+.app-shell .drawer-foot {
+  padding: 16px 26px calc(18px + env(safe-area-inset-bottom));
+  gap: 10px;
+  background: #ffffff;
+  border-top: 1px solid rgba(11, 15, 20, 0.08);
+  box-shadow: 0 -16px 30px -28px rgba(11, 15, 20, 0.55);
+}
+
+.app-shell .drawer-foot .btn {
+  height: 42px;
+  padding: 0 20px;
+  font-size: 13.5px;
+}
+
+.app-shell .drawer .btn-ghost,
+.app-shell .modal .btn-ghost {
+  background: #ffffff;
+  border: 1px solid rgba(11, 15, 20, 0.12);
+  color: #0b0f14;
+  font-weight: 600;
+}
+
+.app-shell .drawer .btn-ghost:hover,
+.app-shell .modal .btn-ghost:hover {
+  background: #f7f9fc;
+  border-color: rgba(47, 91, 255, 0.45);
+  color: #0b0f14;
+}
+
+.app-shell .drawer .btn-primary {
+  background: #d4f53c;
+  color: #0b0f14;
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.app-shell .drawer .btn-primary:hover:not(:disabled) {
+  background: #e2fb6e;
+  box-shadow: none;
+}
+
+/* Modale de confirmation */
+.app-shell .modal-wrap {
+  background: rgba(11, 15, 20, 0.55);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  z-index: 120;
+}
+
+.app-shell .modal {
+  width: min(420px, 100%);
+  padding: 26px;
+  background: #ffffff;
+  color: #0b0f14;
+  color-scheme: light;
+  border: 1px solid rgba(11, 15, 20, 0.08);
+  border-radius: 22px;
+  box-shadow: 0 40px 80px -30px rgba(11, 15, 20, 0.5);
+}
+
+.app-shell .modal .stat-ico {
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #fdecef;
+  color: #b42318 !important;
+}
+
+.app-shell .modal h3 {
+  margin-top: 14px;
+  color: #0b0f14;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.app-shell .modal p {
+  margin-top: 6px;
+  color: #5b6474;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.app-shell .modal p strong {
+  color: #0b0f14;
+}
+
+.app-shell .modal-actions {
+  margin-top: 22px;
+  gap: 10px;
+}
+
+.app-shell .modal-actions .btn {
+  height: 38px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+.app-shell .modal .btn-danger {
+  background: #fdecef;
+  border: 1px solid rgba(224, 69, 95, 0.3);
+  color: #b42318;
+  font-weight: 700;
+}
+
+.app-shell .modal .btn-danger:hover {
+  background: #fbd9df;
+  border-color: rgba(224, 69, 95, 0.5);
+  color: #b42318;
+}
+
+@media (max-width: 640px) {
+  .app-shell .drawer-head {
+    padding: 20px 18px 15px;
+  }
+  .app-shell .drawer-head h3 {
+    font-size: 18px;
+  }
+  .app-shell .drawer-body {
+    padding: 16px 18px 20px;
+    gap: 14px;
+  }
+  .app-shell .drawer-foot {
+    padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
+  }
+  .app-shell .drawer-foot .btn {
+    flex: 1;
+    padding: 0 14px;
+  }
+  .app-shell .modal {
+    padding: 22px;
+  }
+}

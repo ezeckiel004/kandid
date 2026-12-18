@@ -205,7 +205,7 @@ export function ApplicationForm({ initial, onClose, onSubmit }: ApplicationFormP
               <input
                 id="organisation"
                 className={`input${errors.organisation ? " invalid" : ""}`}
-                placeholder="EPFL Excellence Fellowship"
+                placeholder="Nom de l'entreprise ou du programme"
                 value={draft.organisation}
                 onChange={(event) => update("organisation", event.target.value)}
               />
@@ -222,7 +222,7 @@ export function ApplicationForm({ initial, onClose, onSubmit }: ApplicationFormP
               <input
                 id="role"
                 className={`input${errors.role ? " invalid" : ""}`}
-                placeholder="Master en informatique"
+                placeholder="Intitulé du poste ou de la bourse"
                 value={draft.role}
                 onChange={(event) => update("role", event.target.value)}
               />
@@ -273,7 +273,7 @@ export function ApplicationForm({ initial, onClose, onSubmit }: ApplicationFormP
               <input
                 id="location"
                 className="input"
-                placeholder="Lausanne, Suisse · À distance"
+                placeholder="Ville, pays · À distance"
                 value={draft.location}
                 onChange={(event) => update("location", event.target.value)}
               />
