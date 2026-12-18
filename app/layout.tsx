@@ -19,6 +19,7 @@ import "./kandid-dash-pages.css";
 import "./kandid-landing.css";
 import "./kandid-landing-sections.css";
 import "./kandid-auth.css";
+import "./kandid-theme.css";
 
 export const metadata: Metadata = {
   title: "Kandid — Suivi de candidatures et de bourses",
@@ -36,15 +37,15 @@ const themeScript = `
 try {
   var raw = localStorage.getItem('kantchi.preferences.v1');
   var prefs = raw ? JSON.parse(raw) : null;
-  document.documentElement.dataset.theme = prefs && prefs.theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = prefs && prefs.theme === 'dark' ? 'dark' : 'light';
 } catch (error) {
-  document.documentElement.dataset.theme = 'dark';
+  document.documentElement.dataset.theme = 'light';
 }
 `;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr" data-theme="dark" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="fr" data-theme="light" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, Check } from "lucide-react";
 import type { ReactNode } from "react";
+import { ThemeToggle } from "./ThemeToggle";
 
 function Mark({ className }: { className?: string }) {
   return (
@@ -53,12 +54,15 @@ export function AuthFrame({
               Kandid<i>.</i>
             </span>
           </Link>
-          <Link href="/" className="ka-back">
-            <span className="dot">
-              <ArrowLeft size={14} />
-            </span>
-            Retour à l&apos;accueil
-          </Link>
+          <div className="ka-head-right">
+            <ThemeToggle />
+            <Link href="/" className="ka-back">
+              <span className="dot">
+                <ArrowLeft size={14} />
+              </span>
+              Retour à l&apos;accueil
+            </Link>
+          </div>
         </header>
 
         <main className="ka-main">
