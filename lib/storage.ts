@@ -6,8 +6,20 @@ const KEYS = {
   profile: "kantchi.profile.v1",
   preferences: "kantchi.preferences.v1",
   session: "kantchi.session.v1",
-  chat: "kantchi.chat.v1",
+  chat: "kantchi.chat.v2",
 } as const;
+
+/** Ancienne clé de discussion (avant le passage à l'assistant Gemini). */
+const LEGACY_CHAT_KEY = "kantchi.chat.v1";
+
+function dropLegacyChat(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(LEGACY_CHAT_KEY);
+  } catch {
+    // Stockage indisponible : on ignore.
+  }
+}
 
 function read<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -60,11 +72,18 @@ export const storage = {
     }
   },
 
-  loadChat: (): ChatMessage[] => read<ChatMessage[]>(KEYS.chat, []),
-  saveChat: (messages: ChatMessage[]): void => write(KEYS.chat, messages),
+  loadChat: (): ChatMessage[] => {
+    dropLegacyChat();
+    return read<ChatMessage[]>(KEYS.chat, []);
+  },
+  saveChat: (messages: ChatMessage[]): void => {
+    dropLegacyChat();
+    write(KEYS.chat, messages);
+  },
   clearChat: (): void => {
     if (typeof window !== "undefined") {
       window.localStorage.removeItem(KEYS.chat);
+      window.localStorage.removeItem(LEGACY_CHAT_KEY);
     }
   },
 };
