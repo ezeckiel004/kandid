@@ -109,6 +109,15 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
+  assistantChat: (input: {
+    message: string;
+    history?: Array<{ role: "user" | "assistant"; content: string }>;
+  }) =>
+    request<{ reply: string }>("/assistant/chat", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
   me: () => request<MeResponse>("/auth/me"),
 
   listApplications: () => request<{ applications: Application[] }>("/applications"),

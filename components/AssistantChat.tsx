@@ -12,6 +12,7 @@ import {
   Target,
 } from "lucide-react";
 import { useAppState } from "./AppStateProvider";
+import { ApiError, api, apiEnabled } from "@/lib/api";
 import { storage } from "@/lib/storage";
 import { generateReply } from "@/lib/ai";
 import type { ChatMessage } from "@/lib/types";
@@ -71,9 +72,7 @@ export function AssistantChat() {
     () => ({
       id: "welcome",
       role: "assistant",
-      content: `Bonjour ${profile.name.split(" ")[0] ?? profile.name}. Je suis votre assistant candidatures. Je peux rédiger une lettre de motivation, préparer un entretien ou analyser une offre.
-
-Votre suivi contient ${applications.length} dossiers, dont ${applications.filter((app) => app.type !== "emploi").length} bourses et programmes. Par quoi commence-t-on ?`,
+      content: `Bonjour ${profile.name.split(" ")[0] ?? profile.name}. Je suis votre assistant candidatures. Je peux rédiger une lettre de motivation, préparer un entretien ou analyser une offre.\n\nVotre suivi contient ${applications.length} dossiers, dont ${applications.filter((app) => app.type !== "emploi").length} bourses et programmes. Par quoi commence-t-on ?`,
       createdAt: Date.now(),
     }),
     [applications, profile.name],
@@ -111,9 +110,42 @@ Votre suivi contient ${applications.length} dossiers, dont ${applications.filter
       content: text,
       createdAt: Date.now(),
     };
+    const history = messages
+      .filter((message) => message.id !== "welcome")
+      .slice(-10)
+      .map((message) => ({ role: message.role, content: message.content.slice(0, 4000) }));
+
     setMessages((current) => [...current, userMessage]);
     setInput("");
     setTyping(true);
+
+    if (apiEnabled) {
+      void api
+        .assistantChat({ message: text, history })
+        .then(({ reply }) => {
+          const assistantMessage: ChatMessage = {
+            id: `a-${Date.now()}`,
+            role: "assistant",
+            content: reply,
+            createdAt: Date.now(),
+          };
+          setMessages((current) => [...current, assistantMessage]);
+        })
+        .catch((error) => {
+          const assistantMessage: ChatMessage = {
+            id: `a-${Date.now()}`,
+            role: "assistant",
+            content:
+              error instanceof ApiError
+                ? error.message
+                : "L’assistant n’a pas pu répondre. Vérifiez votre connexion et réessayez.",
+            createdAt: Date.now(),
+          };
+          setMessages((current) => [...current, assistantMessage]);
+        })
+        .finally(() => setTyping(false));
+      return;
+    }
 
     const timer = window.setTimeout(() => {
       const reply = generateReply(text, {
@@ -155,7 +187,10 @@ Votre suivi contient ${applications.length} dossiers, dont ${applications.filter
           <div>
             <strong>Assistant candidatures</strong>
             <small>
-              <span className="live-dot" /> Simulation locale · aucune connexion externe
+              <span className="live-dot" />
+              {apiEnabled
+                ? "Propulsé par Gemini · contexte de votre suivi"
+                : "Simulation locale · aucune connexion externe"}
             </small>
           </div>
           <button
@@ -247,8 +282,9 @@ Votre suivi contient ${applications.length} dossiers, dont ${applications.filter
             </button>
           </form>
           <p className="small muted" style={{ fontSize: 10.5 }}>
-            Les réponses sont générées par des règles simples, sans appel réseau. Vérifiez toujours
-            le texte avant de l&apos;envoyer.
+            {apiEnabled
+              ? "Réponses générées par une IA à partir de votre profil et de vos candidatures. Vérifiez toujours le texte avant de l’envoyer."
+              : "Les réponses sont générées par des règles simples, sans appel réseau. Vérifiez toujours le texte avant de l’envoyer."}
           </p>
         </div>
       </div>
