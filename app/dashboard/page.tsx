@@ -33,7 +33,6 @@ import {
   TYPE_LABELS,
   type Application,
   type ApplicationStatus,
-  type ApplicationType,
 } from "@/lib/types";
 
 const DAY_SHORT = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
@@ -124,7 +123,7 @@ function Gauge({ pct, color }: { pct: number; color: string }) {
   const clamped = Math.max(0, Math.min(100, pct));
   return (
     <svg className="kb-gauge" viewBox="0 0 64 64" width="62" height="62" aria-hidden="true">
-      <circle cx="32" cy="32" r={radius} fill="none" stroke="#e3e5da" strokeWidth="6.5" />
+      <circle cx="32" cy="32" r={radius} fill="none" stroke="#E4E8F0" strokeWidth="6.5" />
       <circle
         cx="32"
         cy="32"
@@ -142,7 +141,7 @@ function Gauge({ pct, color }: { pct: number; color: string }) {
         textAnchor="middle"
         fontSize="14"
         fontWeight="800"
-        fill="#12140f"
+        fill="#0B0F14"
         letterSpacing="-0.04em"
       >
         {clamped}%
@@ -188,12 +187,15 @@ export default function DashboardPage() {
 
   const nextApp = byDeadline[0] ?? null;
   const nextFollow =
-    [...active]
-      .filter((application) => application.nextFollowUp !== null)
-      .sort((a, b) => followWeight(a) - followWeight(b))[0] ?? null;
+    [...active].filter((application) => application.nextFollowUp !== null).sort((a, b) => followWeight(a) - followWeight(b))[0] ??
+    null;
   const priority =
     [...active].filter(needsAction).sort((a, b) => deadlineWeight(a) - deadlineWeight(b))[0] ?? nextApp;
   const nextAfter = byDeadline.find((application) => application.id !== priority?.id) ?? null;
+  const upcomingDeadlines = active.filter((application) => {
+    const days = daysUntil(application.deadline);
+    return days !== null && days >= 0;
+  }).length;
   const todayTasks = byDeadline.slice(0, TASK_LIMIT);
   const stacked = active.slice(0, 2);
 
@@ -291,7 +293,7 @@ export default function DashboardPage() {
 
         <Link href="/dashboard/candidatures" className="kb-tile kb-tile-add" aria-label="Ajouter une candidature">
           <span className="kb-plus">
-            <Plus size={20} strokeWidth={2.4} />
+            <Plus size={20} strokeWidth={2.4} aria-hidden="true" />
           </span>
         </Link>
 
@@ -305,7 +307,7 @@ export default function DashboardPage() {
           </span>
         </Link>
 
-        <Link href="/dashboard/candidatures" className="kb-tile">
+        <Link href="/dashboard/relances" className="kb-tile">
           <span className="kb-tile-art">
             <ArtRelances />
           </span>
@@ -330,9 +332,9 @@ export default function DashboardPage() {
         <section className="kb-card kb-card-notif" aria-label="Échéances proches">
           <header className="kb-card-head">
             <h2>Échéances proches</h2>
-            <Link href="/dashboard/candidatures" className="kb-head-link">
+            <Link href="/dashboard/calendrier" className="kb-head-link">
               Tout voir
-              <ArrowUpRight size={13} />
+              <ArrowUpRight size={13} aria-hidden="true" />
             </Link>
           </header>
 
@@ -351,11 +353,11 @@ export default function DashboardPage() {
                 </p>
                 <div className="kb-note-meta">
                   <span>
-                    <CalendarDays size={13} />
+                    <CalendarDays size={13} aria-hidden="true" />
                     {nextApp.deadline ? formatDate(nextApp.deadline) : "Sans date"}
                   </span>
                   <span>
-                    <Clock size={13} />
+                    <Clock size={13} aria-hidden="true" />
                     {relativeDeadline(nextApp.deadline)}
                   </span>
                 </div>
@@ -367,7 +369,7 @@ export default function DashboardPage() {
                     aria-label={`Marquer ${nextApp.organisation} comme relancée`}
                     onClick={() => void changeStatus(nextApp, "relancee")}
                   >
-                    <Send size={14} />
+                    <Send size={14} aria-hidden="true" />
                   </button>
                   <Link
                     href="/dashboard/candidatures"
@@ -375,7 +377,7 @@ export default function DashboardPage() {
                     title="Modifier le dossier"
                     aria-label={`Modifier ${nextApp.organisation}`}
                   >
-                    <Pencil size={14} />
+                    <Pencil size={14} aria-hidden="true" />
                   </Link>
                 </div>
               </article>
@@ -387,7 +389,7 @@ export default function DashboardPage() {
               ) : null}
 
               {nextFollow ? (
-                <Link href="/dashboard/candidatures" className="kb-note kb-note-follow">
+                <Link href="/dashboard/relances" className="kb-note kb-note-follow">
                   <div className="kb-note-top">
                     <strong>Relance · {nextFollow.organisation}</strong>
                     <MoreHorizontal size={16} className="kb-note-more" aria-hidden="true" />
@@ -406,13 +408,24 @@ export default function DashboardPage() {
           ) : (
             <p className="kb-empty-line">Aucune échéance en cours pour ces dossiers.</p>
           )}
+
+          <div className="kb-notif-foot">
+            <span>
+              <i aria-hidden="true" />
+              {upcomingDeadlines} échéance{upcomingDeadlines > 1 ? "s" : ""} à venir
+            </span>
+            <Link href="/dashboard/calendrier" className="kb-head-link">
+              Calendrier
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
+          </div>
         </section>
 
         <section className="kb-card kb-card-prio" aria-label="Priorités">
           <header className="kb-card-head">
             <h2>Priorités</h2>
             <Link href="/dashboard/candidatures" className="kb-head-link">
-              <Pencil size={13} />
+              <Pencil size={13} aria-hidden="true" />
               Modifier
             </Link>
           </header>
@@ -456,7 +469,7 @@ export default function DashboardPage() {
 
           <Link href="/dashboard/candidatures" className="kb-add-line">
             <span className="kb-add-plus">
-              <Plus size={15} />
+              <Plus size={15} aria-hidden="true" />
             </span>
             Ajouter une candidature
           </Link>
@@ -474,7 +487,7 @@ export default function DashboardPage() {
                 aria-label="Semaine précédente"
                 onClick={() => setWeekOffset((value) => value - 1)}
               >
-                <ChevronLeft size={15} />
+                <ChevronLeft size={15} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -482,7 +495,7 @@ export default function DashboardPage() {
                 aria-label="Semaine suivante"
                 onClick={() => setWeekOffset((value) => value + 1)}
               >
-                <ChevronRight size={15} />
+                <ChevronRight size={15} aria-hidden="true" />
               </button>
             </div>
           </header>
@@ -520,8 +533,8 @@ export default function DashboardPage() {
                       </span>
                       <i aria-hidden="true" />
                     </div>
-                    <Link href="/dashboard/candidatures" className="kb-ev-row">
-                      <span className={`kb-ev-ico ${event.kind}`}>
+                    <Link href="/dashboard/calendrier" className="kb-ev-row">
+                      <span className={`kb-ev-ico ${event.kind}`} aria-hidden="true">
                         {event.kind === "deadline" ? (
                           <CalendarDays size={15} />
                         ) : (
@@ -567,10 +580,10 @@ export default function DashboardPage() {
                 aria-label="Ouvrir l'assistant IA"
                 title="Assistant IA"
               >
-                <Sparkles size={14} />
+                <Sparkles size={14} aria-hidden="true" />
               </Link>
               <Link href="/dashboard/candidatures" className="kb-head-link">
-                <Pencil size={13} />
+                <Pencil size={13} aria-hidden="true" />
                 Tout voir
               </Link>
             </div>
@@ -607,7 +620,7 @@ export default function DashboardPage() {
                         {orgInitials(application.organisation)}
                       </span>
                       <span className="kb-task-date">
-                        <CalendarDays size={12} />
+                        <CalendarDays size={12} aria-hidden="true" />
                         {shortDayMonth(application.deadline)}
                       </span>
                     </span>
@@ -638,9 +651,9 @@ export default function DashboardPage() {
           <div className="kb-gauges">
             <article className="kb-gauge-card" aria-label="Taux de réponse">
               <div className="kb-gauge-top">
-                <Gauge pct={stats.responseRate} color="#2f9e6e" />
+                <Gauge pct={stats.responseRate} color="#2F5BFF" />
                 <div className="kb-gauge-body">
-                  <span className="kb-kicker green">Taux de réponse</span>
+                  <span className="kb-kicker royal">Taux de réponse</span>
                   <strong>Réponses</strong>
                 </div>
               </div>
@@ -652,17 +665,17 @@ export default function DashboardPage() {
 
             <article className="kb-gauge-card" aria-label="Dossiers à jour">
               <div className="kb-gauge-top">
-                <Gauge pct={upToDatePct} color="#8b4ff5" />
+                <Gauge pct={upToDatePct} color="#0B1A5C" />
                 <div className="kb-gauge-body">
-                  <span className="kb-kicker violet">Dossiers à jour</span>
+                  <span className="kb-kicker navy">Dossiers à jour</span>
                   <strong>Suivi</strong>
                 </div>
               </div>
               <small>
                 {toHandle} dossier{toHandle > 1 ? "s" : ""} à traiter cette semaine
               </small>
-              <Link href="/dashboard/candidatures" className="kb-gauge-btn">
-                Vérifier
+              <Link href="/dashboard/statistiques" className="kb-gauge-btn">
+                Statistiques
               </Link>
             </article>
           </div>
@@ -671,7 +684,7 @@ export default function DashboardPage() {
             <header className="kb-card-head">
               <h2>Prochaine étape</h2>
               <Link href="/dashboard/candidatures" className="kb-head-link">
-                <Pencil size={13} />
+                <Pencil size={13} aria-hidden="true" />
                 Modifier
               </Link>
             </header>
@@ -691,7 +704,7 @@ export default function DashboardPage() {
                   <Link href="/dashboard/candidatures" className="kb-btn-soft">
                     Voir le dossier
                   </Link>
-                  <Link href="/dashboard/assistant" className="kb-btn-violet">
+                  <Link href="/dashboard/assistant" className="kb-btn-royal">
                     Préparer
                   </Link>
                 </div>
