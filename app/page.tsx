@@ -1,77 +1,82 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
-  BarChart3,
-  BellRing,
-  Layers,
+  Bell,
+  Briefcase,
+  Check,
+  GraduationCap,
   Plus,
-  ShieldCheck,
+  Send,
   Sparkles,
 } from "lucide-react";
-import { Reveal } from "@/components/Reveal";
 
-const RIBBON = [
-  "Emplois",
-  "Bourses",
-  "Programmes d’IA",
-  "Stages",
-  "Alternance",
-  "Fellowships",
-];
+function Mark({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path
+        d="M16 2.5v27M2.5 16h27M6.5 6.5l19 19M25.5 6.5l-19 19"
+        stroke="currentColor"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function Spark({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 0c.8 6.6 4.6 10.4 12 12-7.4 1.6-11.2 5.4-12 12-.8-6.6-4.6-10.4-12-12C7.4 10.4 11.2 6.6 12 0Z" />
+    </svg>
+  );
+}
 
 const SERVICES = [
   {
-    icon: Layers,
-    color: "lime",
     title: "Suivi centralisé",
     text: "Emplois, bourses et programmes dans une seule liste, filtrable par statut, type ou date limite.",
+    dark: false,
+    art: "board",
   },
   {
-    icon: BellRing,
-    color: "amber",
     title: "Relances au bon moment",
     text: "Chaque dossier a sa prochaine relance. Le tableau de bord montre ce qui arrive cette semaine.",
+    dark: true,
+    art: "remind",
   },
   {
-    icon: Sparkles,
-    color: "mint",
     title: "Assistant de rédaction",
     text: "Une lettre de motivation, une analyse d’offre ou une simulation d’entretien en quelques secondes.",
+    dark: false,
+    art: "chat",
   },
-  {
-    icon: BarChart3,
-    color: "khaki",
-    title: "Statistiques claires",
-    text: "Taux de réponse et évolution des envois sur six mois, sans aucun tableur.",
-  },
-];
+] as const;
 
-const CASES = [
+const TYPES = [
   {
-    image:
-      "https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&q=80&auto=format&fit=crop&h=800",
-    alt: "Bureau moderne et lumineux",
+    tone: "job",
     tag: "Emploi",
-    title: "Postes à distance et stages",
-    text: "Gardez le contact, le lieu, le salaire et la prochaine relance au même endroit.",
+    title: "Postes, stages et alternance",
+    text: "À distance ou sur place. Chaque offre garde son contact, son salaire et sa prochaine relance.",
+    icon: Briefcase,
+    pills: ["CDI · Stage", "À distance"],
   },
   {
-    image:
-      "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1200&q=80&auto=format&fit=crop&h=800",
-    alt: "Diplômés qui lancent leurs chapeaux en l’air",
+    tone: "grant",
     tag: "Bourse",
     title: "Bourses en Suisse et en Suède",
     text: "Suivez les pièces à fournir et la date limite sans rien manquer.",
+    icon: GraduationCap,
+    pills: ["Suisse · Suède", "Deadline suivie"],
   },
   {
-    image:
-      "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&q=80&auto=format&fit=crop&h=800",
-    alt: "Carte électronique en gros plan",
+    tone: "ai",
     tag: "Programme",
     title: "Programmes et fellowships IA",
     text: "Comparez les échéances et préparez votre dossier avant de rédiger.",
+    icon: Sparkles,
+    pills: ["Fellowship", "Programme IA"],
   },
 ];
 
@@ -79,12 +84,12 @@ const STEPS = [
   {
     num: "01",
     title: "Ajoutez la candidature",
-    text: "Titre, organisme, date limite. Tout est enregistré dans votre navigateur, sans compte à créer sur un serveur.",
+    text: "Titre, organisme, date limite. Tout est enregistré dans votre navigateur, sans serveur.",
   },
   {
     num: "02",
     title: "Suivez l’avancement",
-    text: "Déplacez chaque dossier dans le kanban, de « à préparer » à « réponse ». Les relances suivent toutes seules.",
+    text: "Déplacez chaque dossier dans le kanban, de « à préparer » à « réponse ». Les relances suivent seules.",
   },
   {
     num: "03",
@@ -102,366 +107,402 @@ const AI_POINTS = [
 
 const FAQ = [
   {
-    q: "Où sont stockées mes données ?",
+    q: "Où sont stockées mes données\u00a0?",
     a: "Dans le stockage local de votre navigateur (localStorage). Rien n’est envoyé à un serveur et rien n’est partagé.",
   },
   {
-    q: "L’assistant IA utilise-t-il une vraie IA ?",
+    q: "L’assistant IA utilise-t-il une vraie IA\u00a0?",
     a: "Non. Cette démonstration reproduit des réponses par règles. Aucune clé API n’est nécessaire.",
   },
   {
-    q: "Puis-je utiliser Kandid sur mon téléphone ?",
+    q: "Puis-je utiliser Kandid sur mon téléphone\u00a0?",
     a: "Oui. L’interface s’adapte aux écrans dès 390 px de large.",
   },
   {
-    q: "Comment retrouver la démonstration ?",
+    q: "Comment retrouver la démonstration\u00a0?",
     a: "À la première ouverture, 14 candidatures d’exemple sont chargées. La page Paramètres permet de revenir à cette démo à tout moment.",
   },
 ];
 
 export default function HomePage() {
   return (
-    <div className="landing">
-      <header className="lp-nav">
-        <div className="lp-container lp-nav-inner">
-          <Link href="/" className="lp-brand">
-            Kandid<span>.</span>
-          </Link>
-          <nav className="lp-links" aria-label="Navigation du site">
-            <a href="#benefices" className="active">
-              Bénéfices
-            </a>
-            <a href="#types">Types</a>
-            <a href="#etapes">Étapes</a>
-            <a href="#assistant">Assistant</a>
-            <a href="#faq">FAQ</a>
-          </nav>
-          <div className="lp-nav-actions">
-            <Link href="/connexion" className="lp-plain">
-              Connexion
-            </Link>
-            <Link href="/inscription" className="lp-pill blue">
-              Créer un compte
-            </Link>
-          </div>
+    <div className="kl">
+      <div className="kl-sheet">
+        <div className="kl-decor" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
         </div>
-      </header>
 
-      <main>
-        <section className="lp-hero" id="accueil">
-          <div className="lp-container">
-            <div className="lp-hero-top">
-              <h1>
-                Vos candidatures,
-                <br />
-                <span className="lp-under">suivies jusqu’au bout.</span>
-              </h1>
-              <div className="lp-hero-side">
-                <p>
-                  Emplois, bourses et programmes d’IA : Kandid garde chaque dossier en ordre, avec
-                  ses relances, ses statistiques et un assistant pour vos lettres.
-                </p>
-                <a href="#benefices" className="lp-arrow-btn" aria-label="Voir les bénéfices">
-                  <ArrowRight size={22} />
-                </a>
-              </div>
+        <div className="kl-inner">
+          <header className="kl-head">
+            <nav className="kl-nav" aria-label="Navigation du site">
+              <a href="#benefices">Bénéfices</a>
+              <a href="#types">Types</a>
+              <a href="#etapes">Étapes</a>
+            </nav>
+            <Link href="/" className="kl-logo" aria-label="Kandid, accueil">
+              <Mark />
+              <span className="kl-word">
+                Kandid<i>.</i>
+              </span>
+            </Link>
+            <div className="kl-head-right">
+              <Link href="/connexion" className="kl-plain">
+                Connexion
+              </Link>
+              <Link href="/inscription" className="kl-pill-outline">
+                Créer un compte
+                <span className="dot">
+                  <ArrowUpRight size={15} />
+                </span>
+              </Link>
             </div>
+          </header>
 
-            <div className="lp-hero-grid">
-              <div className="lp-photo">
-                <Image
-                  src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&q=80&auto=format&fit=crop&h=900"
-                  alt="Équipe de jeunes professionnels au travail"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                />
+          <main>
+            {/* 1. Héros */}
+            <section className="kl-hero" id="accueil">
+              <Mark className="kl-hero-mark" />
+              <h1>
+                Suivez chaque
+                <br />
+                candidature{" "}
+                <a href="#benefices" className="kl-arrowpill" aria-label="Voir les bénéfices">
+                  <ArrowRight />
+                </a>{" "}
+                jusqu’à
+                <br />
+                la réponse.
+              </h1>
+              <p className="kl-hero-sub">
+                Emplois, bourses et programmes d’IA réunis dans un seul tableau de bord. Relances,
+                statistiques et assistant de rédaction inclus.
+              </p>
+
+              <div className="kl-hero-meta">
+                <div className="kl-hero-note">
+                  Avec plus de
+                  <strong>14 dossiers suivis</strong>
+                  <strong>6 statuts clairs</strong>
+                </div>
+                <div className="kl-stars" aria-hidden="true">
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <Mark key={i} />
+                  ))}
+                </div>
+                <Link href="/connexion" className="kl-join">
+                  Essayer
+                  <span className="dot">
+                    <ArrowUpRight size={15} />
+                  </span>
+                </Link>
               </div>
 
-              <div className="lp-hero-stack">
-                <div className="lp-mint-card">
-                  <div className="lp-mint-head">
-                    <div>
-                      <b>14 dossiers</b>
-                      <small>suivis dans la démo</small>
-                    </div>
-                    <div className="lp-avatars" aria-hidden="true">
-                      <span>KA</span>
-                      <span>MB</span>
-                      <span>SD</span>
+              <div className="kl-cards" aria-hidden="true">
+                <div className="kl-card a">
+                  <Mark className="kl-card-mark" />
+                  <div className="kl-ui kl-ui-stat">
+                    <span className="kl-ui-kicker">Dossiers suivis</span>
+                    <b className="kl-ui-big">14</b>
+                    <span className="kl-ui-sub">6 emplois · 5 bourses</span>
+                    <div className="kl-ui-bars">
+                      <i style={{ height: "42%" }} />
+                      <i style={{ height: "64%" }} />
+                      <i style={{ height: "52%" }} />
+                      <i style={{ height: "90%" }} />
                     </div>
                   </div>
-                  <p>
-                    Chaque candidature a son statut, sa date limite et sa prochaine relance.
-                  </p>
+                  <span className="kl-chip kl-chip-ok">À jour</span>
                 </div>
 
-                <div className="lp-violet-card">
-                  <h3>Assistant intégré</h3>
-                  <p>Lettres, analyses d’offres et entretiens, prêts en quelques secondes.</p>
-                  <div className="lp-violet-foot">
-                    <Link href="/dashboard/assistant" className="lp-pill outline">
-                      Essayer
-                    </Link>
-                    <span className="lp-circle" aria-hidden="true">
-                      <ArrowUpRight size={17} />
+                <div className="kl-card b">
+                  <Spark className="kl-card-spark" />
+                  <span className="kl-chip kl-chip-ai">Assistant IA</span>
+                  <div className="kl-ui kl-letter">
+                    <span className="kl-ui-kicker">Lettre de motivation</span>
+                    <div className="kl-lines">
+                      <i style={{ width: "94%" }} />
+                      <i style={{ width: "82%" }} />
+                      <i className="royal" style={{ width: "66%" }} />
+                      <i style={{ width: "88%" }} />
+                      <i className="lime" style={{ width: "48%" }} />
+                    </div>
+                    <div className="kl-letter-foot">
+                      <span className="kl-sig">Kandid.</span>
+                      <span className="kl-letter-check">
+                        <Check />
+                      </span>
+                    </div>
+                  </div>
+                  <span className="kl-send">
+                    <Send />
+                  </span>
+                  <span className="kl-chip kl-chip-done">Prête à envoyer</span>
+                </div>
+
+                <div className="kl-card c">
+                  <span className="kl-chip kl-chip-next">Entretien prévu</span>
+                  <div className="kl-ui kl-cal">
+                    <span className="kl-ui-kicker">Décembre 2026</span>
+                    <div className="kl-days">
+                      {[
+                        ["L", "14"],
+                        ["M", "15"],
+                        ["M", "16"],
+                        ["E", "17"],
+                        ["V", "18"],
+                      ].map(([day, date], i) => (
+                        <span key={date} className={i === 4 ? "on" : undefined}>
+                          <small>{day}</small>
+                          <b>{date}</b>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="kl-mini">
+                    <i />
+                    42 % de réponses
+                  </div>
+                  <div className="kl-remind">
+                    <span className="kl-remind-ico">
+                      <Bell />
+                    </span>
+                    <span>
+                      <b>Relance · J+14</b>
+                      <small>Vibecro · React Native</small>
                     </span>
                   </div>
                 </div>
               </div>
+            </section>
 
-              <div className="lp-photo lp-photo-end">
-                <Image
-                  src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1200&q=80&auto=format&fit=crop&h=900"
-                  alt="Deux personnes qui travaillent sur un ordinateur portable"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 38vw"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <div className="lp-ribbons" aria-hidden="true">
-          <div className="lp-ribbon r1">
-            <div className="lp-ribbon-track">
-              {[...RIBBON, ...RIBBON].map((item, index) => (
-                <span key={`r1-${index}`}>
-                  {item}
-                  <em>✦</em>
-                </span>
-              ))}
-            </div>
-          </div>
-          <div className="lp-ribbon r2">
-            <div className="lp-ribbon-track reverse">
-              {[...RIBBON, ...RIBBON].map((item, index) => (
-                <span key={`r2-${index}`}>
-                  {item}
-                  <em>✦</em>
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <section className="lp-stats">
-          <div className="lp-container">
-            <Reveal>
-              <div className="lp-stats-grid">
-                <div className="lp-stat">
-                  <b>14</b>
-                  <span>dossiers de démonstration</span>
-                </div>
-                <div className="lp-stat">
-                  <b>6</b>
-                  <span>statuts de suivi</span>
-                </div>
-                <div className="lp-stat">
-                  <b>6 mois</b>
-                  <span>d’historique visuel</span>
-                </div>
-                <div className="lp-stat">
-                  <b>100 %</b>
-                  <span>local, aucun serveur</span>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
-        <section className="lp-section" id="benefices">
-          <div className="lp-container">
-            <Reveal>
-              <div className="lp-blue-panel">
-                <div>
-                  <h2>
-                    Ce que Kandid
-                    <br />
-                    fait pour vous.
-                  </h2>
-                  <p className="lp-panel-lead">
-                    Quatre outils simples pour suivre chaque dossier sérieusement, sans y passer vos
+            {/* 2. Bénéfices */}
+            <section className="kl-section" id="benefices">
+              <div className="kl-panel">
+                <div className="kl-panel-head">
+                  <h2 className="kl-h2">Ce que Kandid fait</h2>
+                  <p className="kl-lead">
+                    Trois outils simples pour suivre chaque dossier sérieusement, sans y passer vos
                     soirées.
                   </p>
                 </div>
 
-                <div className="lp-services">
-                  {SERVICES.map((service) => {
-                    const Icon = service.icon;
-                    return (
-                      <div key={service.title} className="lp-service">
-                        <span className={`lp-service-icon ${service.color}`}>
-                          <Icon size={19} strokeWidth={2} />
-                        </span>
+                <div className="kl-svc-grid">
+                  {SERVICES.map((service) => (
+                    <article
+                      key={service.title}
+                      className={`kl-svc${service.dark ? " dark" : ""}`}
+                    >
+                      <div className="kl-svc-top">
                         <h3>{service.title}</h3>
-                        <p>{service.text}</p>
-                        <Link href="/connexion">En savoir plus</Link>
+                        <span className="kl-svc-go" aria-hidden="true">
+                          <ArrowUpRight size={17} />
+                        </span>
                       </div>
-                    );
-                  })}
+                      <div className="kl-svc-rule" />
+                      <p>{service.text}</p>
+
+                      {service.art === "board" && (
+                        <div className="kl-svc-art" aria-hidden="true">
+                          <div className="kl-board">
+                            <div className="kl-col">
+                              <b />
+                              <i />
+                              <i />
+                              <i />
+                            </div>
+                            <div className="kl-col">
+                              <b />
+                              <i className="royal" />
+                              <i className="lime" />
+                            </div>
+                            <div className="kl-col">
+                              <b />
+                              <i />
+                              <i className="navy" />
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {service.art === "remind" && (
+                        <div className="kl-svc-art" aria-hidden="true">
+                          <div className="kl-rem">
+                            <div className="kl-rem-row">
+                              <span className="kl-rem-date">18</span>
+                              <span className="kl-rem-bar" />
+                              <span className="kl-rem-tag">Relance</span>
+                            </div>
+                            <div className="kl-rem-row">
+                              <span className="kl-rem-date royal">20</span>
+                              <span className="kl-rem-bar" />
+                              <span className="kl-rem-tag ghost">Entretien</span>
+                            </div>
+                            <div className="kl-rem-row">
+                              <span className="kl-rem-date white">22</span>
+                              <span className="kl-rem-bar" />
+                              <span className="kl-rem-tag ghost">Réponse</span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {service.art === "chat" && (
+                        <div className="kl-svc-art" aria-hidden="true">
+                          <div className="kl-chat-mini">
+                            <span className="kl-bub">
+                              <i style={{ width: "58%" }} />
+                            </span>
+                            <span className="kl-bub me">
+                              <i style={{ width: "44%" }} />
+                            </span>
+                            <span className="kl-bub">
+                              <i className="royal" style={{ width: "30%" }} />
+                              <i className="lime" style={{ width: "22%" }} />
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+
+                <div className="kl-quote">
+                  <Spark className="kl-spark l" />
+                  <Spark className="kl-spark r" />
+                  <p>
+                    Gardez <span className="kl-pillword">le cap</span> jusqu’à trouver{" "}
+                    <span className="kl-pillword">votre place.</span>
+                  </p>
+                  <span className="kl-quote-by">
+                    Kandid — le suivi de candidatures, en toute clarté
+                  </span>
                 </div>
               </div>
-            </Reveal>
-          </div>
-        </section>
+            </section>
 
-        <section className="lp-section" id="types">
-          <div className="lp-container">
-            <Reveal>
-              <div className="lp-head">
-                <h2>
-                  Découvrez Kandid
-                  <br />
-                  <span className="lp-under">en action.</span>
-                </h2>
-                <p>
-                  Trois types de candidatures, une seule méthode de suivi. Cliquez pour explorer la
-                  démonstration.
+            {/* 3. Types de dossiers */}
+            <section className="kl-section" id="types">
+              <div className="kl-sec-head">
+                <h2 className="kl-h2">Trois types de dossiers</h2>
+                <p className="kl-lead">
+                  Une seule méthode de suivi pour vos emplois, vos bourses et vos programmes d’IA.
                 </p>
               </div>
-            </Reveal>
 
-            <Reveal delay={0.08}>
-              <div className="lp-cases">
-                {CASES.map((item) => (
-                  <Link key={item.title} href="/connexion" className="lp-case">
-                    <div className="lp-case-img">
-                      <Image
-                        src={item.image}
-                        alt={item.alt}
-                        fill
-                        sizes="(max-width: 720px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      />
-                    </div>
-                    <div className="lp-case-body">
-                      <span className="lp-case-tag">{item.tag}</span>
-                      <h3>{item.title}</h3>
-                      <p>{item.text}</p>
-                      <span className="lp-case-link">
-                        Voir un exemple
-                        <ArrowRight size={15} />
-                      </span>
-                    </div>
-                  </Link>
-                ))}
+              <div className="kl-type-grid">
+                {TYPES.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link key={item.title} href="/connexion" className="kl-type">
+                      <div className={`kl-type-art ${item.tone}`} aria-hidden="true">
+                        {item.pills.map((pill, i) => (
+                          <span key={pill} className={`kl-art-pill p${i + 1}`}>
+                            {pill}
+                          </span>
+                        ))}
+                        <span className="kl-type-ico">
+                          <Icon size={32} strokeWidth={1.8} />
+                        </span>
+                      </div>
+                      <div className="kl-type-body">
+                        <span className="kl-type-tag">{item.tag}</span>
+                        <h3>{item.title}</h3>
+                        <p>{item.text}</p>
+                        <span className="kl-type-link">
+                          Explorer
+                          <span className="dot">
+                            <ArrowUpRight size={13} />
+                          </span>
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
-            </Reveal>
-          </div>
-        </section>
+            </section>
 
-        <section className="lp-section" id="etapes">
-          <div className="lp-container">
-            <Reveal>
-              <div className="lp-head">
-                <h2>
-                  De l’offre repérée
-                  <br />
-                  <span className="lp-under">à la réponse.</span>
-                </h2>
+            {/* 4. Étapes + assistant */}
+            <section className="kl-section" id="etapes">
+              <div className="kl-sec-head">
+                <h2 className="kl-h2">De l’offre repérée à la réponse.</h2>
+                <p className="kl-lead">
+                  Trois étapes, aucun tableur. Tout reste dans votre navigateur.
+                </p>
               </div>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <div className="lp-steps">
+
+              <div className="kl-steps">
                 {STEPS.map((step) => (
-                  <div key={step.num} className="lp-step">
-                    <span className="lp-step-num">{step.num}</span>
+                  <article key={step.num} className="kl-step">
+                    <span className="kl-step-num">
+                      {step.num}
+                      <i aria-hidden="true" />
+                    </span>
                     <h3>{step.title}</h3>
                     <p>{step.text}</p>
-                  </div>
+                  </article>
                 ))}
               </div>
-            </Reveal>
-          </div>
-        </section>
 
-        <section className="lp-quote">
-          <div className="lp-container">
-            <Reveal>
-              <div className="lp-quote-grid">
+              <div className="kl-ai" id="assistant">
                 <div>
-                  <h2>
-                    « Je ne cherche plus
-                    <br />
-                    où j’en suis. »
-                  </h2>
-                  <p className="lp-quote-by">
-                    <span className="lp-quote-av">KA</span>
-                    Scénario de démonstration · étudiant en informatique, Cotonou
+                  <span className="kl-eyebrow">Assistant IA</span>
+                  <h2 className="kl-h2">Un coup de main pour chaque message.</h2>
+                  <p className="kl-ai-lead">
+                    Décrivez l’offre ou choisissez une action. L’assistant prépare une base que
+                    vous pouvez copier et adapter.
                   </p>
-                </div>
-                <blockquote>
-                  Avant, mes candidatures étaient dans un tableur, mes relances dans ma tête et mes
-                  lettres dans cinq fichiers. Kandid m’a tout remis au même endroit.
-                </blockquote>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
-        <section className="lp-section" id="assistant">
-          <div className="lp-container">
-            <Reveal>
-              <div className="lp-ai">
-                <div>
-                  <div className="lp-head" style={{ marginBottom: 0 }}>
-                    <h2>
-                      Un coup de main
-                      <br />
-                      <span className="lp-under">pour chaque message.</span>
-                    </h2>
-                    <p>
-                      Décrivez l’offre ou choisissez une action. L’assistant prépare une base que
-                      vous pouvez copier et adapter.
-                    </p>
-                  </div>
-                  <ul className="lp-ai-list">
+                  <ul className="kl-ai-list">
                     {AI_POINTS.map((point) => (
-                      <li key={point}>{point}</li>
+                      <li key={point}>
+                        <i aria-hidden="true">
+                          <Check size={12} strokeWidth={3} />
+                        </i>
+                        {point}
+                      </li>
                     ))}
                   </ul>
+                  <Link href="/connexion" className="kl-btn-lime">
+                    Essayer l’assistant
+                    <ArrowUpRight size={16} />
+                  </Link>
                 </div>
 
-                <div className="lp-chat">
-                  <div className="lp-chat-head">
+                <div className="kl-chat" aria-label="Exemple de conversation avec l’assistant">
+                  <div className="kl-chat-head">
                     <i />
                     Assistant Kandid
                   </div>
-                  <div className="lp-bubble me">
+                  <div className="kl-msg me">
                     <small>Vous</small>
                     Rédige une lettre courte pour un poste de développeur frontend à distance.
                   </div>
-                  <div className="lp-bubble bot">
+                  <div className="kl-msg bot">
                     <small>Kandid</small>
                     Madame, Monsieur, votre offre de développeur frontend à distance correspond à
                     mon expérience en React et TypeScript. J’ai livré plusieurs interfaces
-                    accessibles et je travaille facilement avec une équipe répartie. Je serais ravi
-                    d’échanger sur votre projet.
+                    accessibles et je travaille facilement avec une équipe répartie.
                   </div>
-                  <div className="lp-bubble me">
+                  <div className="kl-msg me">
                     <small>Vous</small>
-                    Quelles questions préparer pour l’entretien ?
+                    Quelles questions préparer pour l’entretien&nbsp;?
                   </div>
                 </div>
               </div>
-            </Reveal>
-          </div>
-        </section>
+            </section>
 
-        <section className="lp-section" id="faq">
-          <div className="lp-container">
-            <Reveal>
-              <div className="lp-head">
-                <h2>
-                  Questions
-                  <br />
-                  <span className="lp-under">fréquentes.</span>
-                </h2>
+            {/* 5. FAQ + appel à l’action */}
+            <section className="kl-section" id="faq">
+              <div className="kl-sec-head kl-sec-head-center">
+                <h2 className="kl-h2">Questions fréquentes.</h2>
+                <p className="kl-lead">
+                  Tout ce qu’il faut savoir avant de suivre votre première candidature.
+                </p>
               </div>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <div className="lp-faq">
+
+              <div className="kl-faq">
                 {FAQ.map((item) => (
                   <details key={item.q}>
                     <summary>
@@ -474,81 +515,41 @@ export default function HomePage() {
                   </details>
                 ))}
               </div>
-            </Reveal>
-          </div>
-        </section>
 
-        <section className="lp-cta">
-          <div className="lp-container">
-            <Reveal>
-              <div className="lp-cta-inner">
+              <div className="kl-cta" id="cta">
                 <div>
-                  <h2>Prêt à suivre votre prochaine candidature ?</h2>
+                  <h2 className="kl-h2">Prêt à suivre votre prochaine candidature&nbsp;?</h2>
                   <p>
-                    Ouvrez la démonstration : 14 dossiers déjà remplis, en français, en thème sombre
-                    ou clair.
+                    Ouvrez la démonstration : 14 dossiers déjà remplis, en français, sur ordinateur
+                    comme sur téléphone.
                   </p>
                 </div>
-                <div className="lp-cta-actions">
-                  <Link href="/connexion" className="lp-pill dark">
+                <div className="kl-cta-actions">
+                  <Link href="/connexion" className="kl-btn-lime">
                     Voir le tableau de bord
-                    <ArrowRight size={15} />
+                    <ArrowRight size={16} />
                   </Link>
-                  <Link href="/inscription" className="lp-pill ghost-dark">
+                  <Link href="/inscription" className="kl-btn-outline-light">
                     Créer un compte
                   </Link>
                 </div>
               </div>
-            </Reveal>
-          </div>
-        </section>
-      </main>
+            </section>
+          </main>
 
-      <footer className="lp-footer">
-        <div className="lp-container">
-          <div className="lp-footer-grid">
-            <div className="lp-footer-brand">
-              <span className="lp-brand">Kandid.</span>
-              <p>
-                Kandid réunit vos candidatures d’emploi, de bourse et de programme dans un seul
-                espace, avec un assistant pour vos lettres et vos entretiens.
-              </p>
-              <span className="lp-footer-badge">
-                <ShieldCheck size={13} />
-                Données stockées dans votre navigateur
-              </span>
-            </div>
-
-            <div className="lp-footer-col">
-              <h4>Produit</h4>
-              <a href="#benefices">Bénéfices</a>
-              <a href="#types">Types de candidatures</a>
-              <a href="#etapes">Comment ça marche</a>
-              <a href="#assistant">Assistant</a>
-            </div>
-
-            <div className="lp-footer-col">
-              <h4>Compte</h4>
-              <Link href="/connexion">Se connecter</Link>
-              <Link href="/inscription">Créer un compte</Link>
-              <Link href="/dashboard">Tableau de bord</Link>
-              <Link href="/dashboard/parametres">Paramètres</Link>
-            </div>
-
-            <div className="lp-footer-col">
-              <h4>Plus</h4>
-              <a href="#faq">Questions fréquentes</a>
-              <span>Cotonou, Bénin</span>
-              <a href="mailto:hello@kandid.app">hello@kandid.app</a>
-            </div>
-          </div>
-
-          <div className="lp-footer-bottom">
+          <footer className="kl-foot">
             <span>© 2026 Kandid</span>
-            <span>Projet de démonstration · aucune donnée envoyée</span>
-          </div>
+            <nav className="kl-foot-links" aria-label="Liens de pied de page">
+              <a href="#benefices">Bénéfices</a>
+              <a href="#types">Types</a>
+              <a href="#etapes">Étapes</a>
+              <a href="#assistant">Assistant</a>
+              <a href="#faq">FAQ</a>
+            </nav>
+            <span>Cotonou, Bénin · 2026</span>
+          </footer>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }
