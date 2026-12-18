@@ -56,10 +56,11 @@ export const storage = {
   signOut: (): void => {
     if (typeof window !== "undefined") {
       window.localStorage.removeItem(KEYS.session);
+      window.localStorage.removeItem("kantchi.token.v1");
     }
   },
 
-  loadChat: (): ChatMessage[] => read<ChatMessage[]>(KEYS.chat, []),
+  loadChat: (): ChatMessage[] => read(KEYS.chat, []),
   saveChat: (messages: ChatMessage[]): void => write(KEYS.chat, messages),
   clearChat: (): void => {
     if (typeof window !== "undefined") {

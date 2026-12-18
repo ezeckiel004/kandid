@@ -1,0 +1,128 @@
+"use client";
+
+import type { Application, Preferences, Profile } from "./types";
+
+const BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").trim().replace(/\/+$/, "");
+
+/** Le backend NestJS est utilisé dès que NEXT_PUBLIC_API_URL est défini. */
+export const apiEnabled = BASE_URL.length > 0;
+
+const TOKEN_KEY = "kantchi.token.v1";
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+export function getApiToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setApiToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (token) window.localStorage.setItem(TOKEN_KEY, token);
+    else window.localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // Stockage indisponible : le jeton reste en mémoire pour la session.
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers: Record<string, string> = {
+    ...(init.body ? { "Content-Type": "application/json" } : {}),
+    ...((init.headers as Record<string, string> | undefined) ?? {}),
+  };
+  const token = getApiToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}/api${path}`, { ...init, headers });
+  } catch {
+    throw new ApiError(
+      "Impossible de joindre le serveur Kandid. Vérifiez votre connexion et réessayez.",
+      0,
+    );
+  }
+
+  const payload = (await response.json().catch(() => null)) as
+    | (T & { message?: string | string[] })
+    | null;
+
+  if (!response.ok) {
+    const raw = payload?.message;
+    const message = Array.isArray(raw) ? raw[0] : raw;
+    throw new ApiError(message ?? "La requête a échoué. Réessayez.", response.status);
+  }
+
+  return payload as T;
+}
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
+}
+
+export interface MeResponse {
+  user: AuthUser;
+  profile: Profile;
+  preferences: Preferences;
+}
+
+export const api = {
+  register: (input: { name: string; email: string; password: string }) =>
+    request<AuthResponse>("/auth/register", { method: "POST", body: JSON.stringify(input) }),
+
+  login: (input: { email: string; password: string }) =>
+    request<AuthResponse>("/auth/login", { method: "POST", body: JSON.stringify(input) }),
+
+  me: () => request<MeResponse>("/auth/me"),
+
+  listApplications: () => request<{ applications: Application[] }>("/applications"),
+
+  createApplication: (input: Omit<Application, "id">) =>
+    request<{ application: Application }>("/applications", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  updateApplication: (id: string, changes: Partial<Omit<Application, "id">>) =>
+    request<{ application: Application }>(`/applications/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(changes),
+    }),
+
+  deleteApplication: (id: string) =>
+    request<{ deleted: boolean }>(`/applications/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
+
+  updateProfile: (profile: Profile) =>
+    request<{ profile: Profile }>("/profile", {
+      method: "PUT",
+      body: JSON.stringify(profile),
+    }),
+
+  updatePreferences: (preferences: Preferences) =>
+    request<{ preferences: Preferences }>("/preferences", {
+      method: "PUT",
+      body: JSON.stringify(preferences),
+    }),
+};
