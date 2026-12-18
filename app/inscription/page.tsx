@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { AuthFrame } from "@/components/AuthFrame";
+import { ApiError, api, apiEnabled, setApiToken } from "@/lib/api";
 import { storage } from "@/lib/storage";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -24,7 +25,7 @@ export default function InscriptionPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors: Errors = {};
 
@@ -42,6 +43,29 @@ export default function InscriptionPage() {
     if (Object.keys(nextErrors).length > 0) return;
 
     setLoading(true);
+
+    if (apiEnabled) {
+      try {
+        const data = await api.register({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+        });
+        setApiToken(data.token);
+        storage.signIn();
+        const profile = storage.loadProfile();
+        storage.saveProfile({ ...profile, name: data.user.name, email: data.user.email });
+        router.push("/dashboard");
+      } catch (error) {
+        setLoading(false);
+        setErrors({
+          email:
+            error instanceof ApiError ? error.message : "Création du compte impossible. Réessayez.",
+        });
+      }
+      return;
+    }
+
     const profile = storage.loadProfile();
     storage.saveProfile({ ...profile, name: name.trim(), email: email.trim() });
     storage.signIn();
@@ -154,8 +178,9 @@ export default function InscriptionPage() {
 
         <div className="demo-note">
           <AlertCircle size={14} style={{ flex: "none", marginTop: 2 }} />
-          Démonstration : le compte reste dans votre navigateur. Aucun mot de passe n&apos;est
-          envoyé ni stocké.
+          {apiEnabled
+            ? "Compte sécurisé par l’API Kandid. Le mot de passe est chiffré avant enregistrement."
+            : "Démonstration : le compte reste dans votre navigateur. Aucun mot de passe n’est envoyé ni stocké."}
         </div>
       </form>
 

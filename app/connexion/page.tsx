@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { AuthFrame } from "@/components/AuthFrame";
+import { ApiError, api, apiEnabled, setApiToken } from "@/lib/api";
 import { storage } from "@/lib/storage";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -17,7 +18,7 @@ export default function ConnexionPage() {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [loading, setLoading] = useState(false);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors: { email?: string; password?: string } = {};
 
@@ -32,6 +33,25 @@ export default function ConnexionPage() {
     if (Object.keys(nextErrors).length > 0) return;
 
     setLoading(true);
+
+    if (apiEnabled) {
+      try {
+        const data = await api.login({ email: email.trim(), password });
+        setApiToken(data.token);
+        storage.signIn();
+        const profile = storage.loadProfile();
+        storage.saveProfile({ ...profile, email: data.user.email, name: data.user.name });
+        router.push("/dashboard");
+      } catch (error) {
+        setLoading(false);
+        setErrors({
+          password:
+            error instanceof ApiError ? error.message : "Connexion impossible. Réessayez.",
+        });
+      }
+      return;
+    }
+
     storage.signIn();
     const profile = storage.loadProfile();
     storage.saveProfile({ ...profile, email: email.trim() });
@@ -124,8 +144,9 @@ export default function ConnexionPage() {
 
         <div className="demo-note">
           <AlertCircle size={14} style={{ flex: "none", marginTop: 2 }} />
-          Démonstration : aucune authentification réelle. Utilisez n&apos;importe quel email et un
-          mot de passe de 6 caractères.
+          {apiEnabled
+            ? "Connexion sécurisée par l’API Kandid. Vos candidatures sont enregistrées dans votre compte."
+            : "Démonstration : aucune authentification réelle. Utilisez n’importe quel email et un mot de passe de 6 caractères."}
         </div>
       </form>
 
