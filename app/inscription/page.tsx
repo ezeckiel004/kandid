@@ -173,7 +173,7 @@ export default function InscriptionPage() {
                   type="text"
                   autoComplete="name"
                   className={`input${errors.name ? " invalid" : ""}`}
-                  placeholder="Kantchi Ezéckiel"
+                  placeholder="Votre nom complet"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   aria-invalid={Boolean(errors.name)}

@@ -70,6 +70,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
 
+    // Retire les anciennes données de démonstration (noms, entreprises) du navigateur.
+    storage.purgeLegacyDemo();
+
     if (!apiEnabled) {
       setApplications(storage.loadApplications());
       setProfileState(storage.loadProfile());
