@@ -34,11 +34,13 @@ export function AuthFrame({
   sideTitle,
   sideText,
   mode,
+  cardTag,
 }: {
   children: ReactNode;
   sideTitle: ReactNode;
   sideText: string;
   mode: "connexion" | "inscription";
+  cardTag?: string;
 }) {
   return (
     <div className="ka">
@@ -101,7 +103,7 @@ export function AuthFrame({
 
           <section className="ka-card">
             <span className="ka-card-tag">
-              {mode === "connexion" ? "Bon retour" : "Première visite"}
+              {cardTag ?? (mode === "connexion" ? "Bon retour" : "Première visite")}
             </span>
             <div className="ka-form">{children}</div>
           </section>

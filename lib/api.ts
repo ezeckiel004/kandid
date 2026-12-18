@@ -97,6 +97,18 @@ export const api = {
   login: (input: { email: string; password: string }) =>
     request<AuthResponse>("/auth/login", { method: "POST", body: JSON.stringify(input) }),
 
+  requestPasswordResetCode: (input: { email: string }) =>
+    request<{ sent: boolean; expiresInMinutes: number; resendAfterSeconds: number }>(
+      "/auth/password/reset/code",
+      { method: "POST", body: JSON.stringify(input) },
+    ),
+
+  resetPassword: (input: { email: string; code: string; password: string }) =>
+    request<{ reset: boolean }>("/auth/password/reset", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
   me: () => request<MeResponse>("/auth/me"),
 
   listApplications: () => request<{ applications: Application[] }>("/applications"),
