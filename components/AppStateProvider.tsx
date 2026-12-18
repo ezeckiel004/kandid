@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { ApiError, api, apiEnabled, getApiToken, setApiToken } from "@/lib/api";
 import { DEMO_APPLICATIONS, DEMO_PROFILE } from "@/lib/demo-data";
 import { storage } from "@/lib/storage";
 import type {
@@ -45,9 +46,19 @@ export const FOCUS_LABELS: Record<Focus, string> = {
   bourses: "Bourses & programmes",
 };
 
+const EMPTY_PROFILE: Profile = {
+  name: "",
+  email: "",
+  city: "",
+  targetRole: "",
+  headline: "",
+};
+
 export function AppStateProvider({ children }: { children: ReactNode }) {
-  const [applications, setApplications] = useState<Application[]>(DEMO_APPLICATIONS);
-  const [profile, setProfileState] = useState<Profile>(DEMO_PROFILE);
+  const [applications, setApplications] = useState<Application[]>(
+    apiEnabled ? [] : DEMO_APPLICATIONS,
+  );
+  const [profile, setProfileState] = useState<Profile>(apiEnabled ? EMPTY_PROFILE : DEMO_PROFILE);
   const [preferences, setPreferencesState] = useState<Preferences>({
     theme: "light",
     notifications: true,
@@ -57,31 +68,80 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    setApplications(storage.loadApplications());
-    setProfileState(storage.loadProfile());
-    setPreferencesState(storage.loadPreferences());
-    setHydrated(true);
+    let cancelled = false;
+
+    if (!apiEnabled) {
+      setApplications(storage.loadApplications());
+      setProfileState(storage.loadProfile());
+      setPreferencesState(storage.loadPreferences());
+      setHydrated(true);
+      return;
+    }
+
+    if (!getApiToken()) {
+      setApplications([]);
+      setHydrated(true);
+      return;
+    }
+
+    void (async () => {
+      try {
+        const me = await api.me();
+        const list = await api.listApplications();
+        if (cancelled) return;
+        setProfileState(me.profile);
+        setPreferencesState(me.preferences);
+        setApplications(list.applications);
+      } catch (error) {
+        if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+          setApiToken(null);
+          storage.signOut();
+        }
+      } finally {
+        if (!cancelled) setHydrated(true);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
     if (!hydrated) return;
-    storage.saveApplications(applications);
+    if (!apiEnabled) storage.saveApplications(applications);
   }, [applications, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
-    storage.saveProfile(profile);
+    if (!apiEnabled) storage.saveProfile(profile);
   }, [profile, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
-    storage.savePreferences(preferences);
+    if (!apiEnabled) storage.savePreferences(preferences);
     document.documentElement.dataset.theme = preferences.theme;
   }, [preferences, hydrated]);
 
   const addApplication = useCallback((application: Omit<Application, "id">) => {
-    const id = `app-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-    setApplications((current) => [{ ...application, id }, ...current]);
+    if (!apiEnabled) {
+      const id = `app-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      setApplications((current) => [{ ...application, id }, ...current]);
+      return;
+    }
+
+    const tempId = `tmp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    setApplications((current) => [{ ...application, id: tempId }, ...current]);
+    void api
+      .createApplication(application)
+      .then(({ application: saved }) => {
+        setApplications((current) =>
+          current.map((item) => (item.id === tempId ? saved : item)),
+        );
+      })
+      .catch(() => {
+        setApplications((current) => current.filter((item) => item.id !== tempId));
+      });
   }, []);
 
   const updateApplication = useCallback(
@@ -91,32 +151,70 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           application.id === id ? { ...application, ...changes } : application,
         ),
       );
+
+      if (!apiEnabled || id.startsWith("tmp-")) return;
+      void api.updateApplication(id, changes).catch(() => {
+        void api
+          .listApplications()
+          .then(({ applications: list }) => setApplications(list))
+          .catch(() => undefined);
+      });
     },
     [],
   );
 
-  const updateStatus = useCallback((id: string, status: ApplicationStatus) => {
-    setApplications((current) =>
-      current.map((application) =>
-        application.id === id ? { ...application, status } : application,
-      ),
-    );
-  }, []);
+  const updateStatus = useCallback(
+    (id: string, status: ApplicationStatus) => {
+      updateApplication(id, { status });
+    },
+    [updateApplication],
+  );
 
   const deleteApplication = useCallback((id: string) => {
-    setApplications((current) => current.filter((application) => application.id !== id));
+    if (!apiEnabled) {
+      setApplications((current) => current.filter((application) => application.id !== id));
+      return;
+    }
+
+    let removed: Application | undefined;
+    setApplications((current) => {
+      removed = current.find((application) => application.id === id);
+      return current.filter((application) => application.id !== id);
+    });
+
+    if (id.startsWith("tmp-")) return;
+    void api.deleteApplication(id).catch(() => {
+      if (!removed) return;
+      const restore = removed;
+      setApplications((current) =>
+        current.some((application) => application.id === id) ? current : [restore, ...current],
+      );
+    });
   }, []);
 
   const resetDemo = useCallback(() => {
-    setApplications(storage.resetApplications());
+    if (!apiEnabled) {
+      setApplications(storage.resetApplications());
+      return;
+    }
+    void api
+      .listApplications()
+      .then(({ applications: list }) => setApplications(list))
+      .catch(() => undefined);
   }, []);
 
   const setProfile = useCallback((next: Profile) => {
     setProfileState(next);
+    if (apiEnabled && getApiToken()) {
+      void api.updateProfile(next).catch(() => undefined);
+    }
   }, []);
 
   const setPreferences = useCallback((next: Preferences) => {
     setPreferencesState(next);
+    if (apiEnabled && getApiToken()) {
+      void api.updatePreferences(next).catch(() => undefined);
+    }
   }, []);
 
   const visibleApplications = useMemo(() => {

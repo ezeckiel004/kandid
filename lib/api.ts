@@ -1,5 +1,3 @@
-"use client";
-
 import type { Application, Preferences, Profile } from "./types";
 
 const BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").trim().replace(/\/+$/, "");
