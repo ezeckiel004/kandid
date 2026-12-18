@@ -60,7 +60,7 @@ export const storage = {
     }
   },
 
-  loadChat: (): ChatMessage[] => read(KEYS.chat, []),
+  loadChat: (): ChatMessage[] => read<ChatMessage[]>(KEYS.chat, []),
   saveChat: (messages: ChatMessage[]): void => write(KEYS.chat, messages),
   clearChat: (): void => {
     if (typeof window !== "undefined") {
