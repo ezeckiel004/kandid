@@ -1,17 +1,32 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, BellRing, Star } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import type { ReactNode } from "react";
-import { Logo } from "./Logo";
 
-const TICKER = [
-  "Suivez chaque dossier",
-  "Ne ratez plus une relance",
-  "Emplois",
-  "Bourses",
-  "Programmes",
-  "Un assistant pour vos lettres",
-];
+function Mark({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path
+        d="M16 2.5v27M2.5 16h27M6.5 6.5l19 19M25.5 6.5l-19 19"
+        stroke="currentColor"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+const POINTS: Record<"connexion" | "inscription", string[]> = {
+  connexion: [
+    "Vos dossiers et relances au même endroit",
+    "Statistiques claires sur six mois",
+    "Assistant de rédaction intégré",
+  ],
+  inscription: [
+    "Suivi centralisé des emplois et bourses",
+    "Relances au bon moment",
+    "Assistant pour vos lettres et entretiens",
+  ],
+};
 
 export function AuthFrame({
   children,
@@ -25,37 +40,35 @@ export function AuthFrame({
   mode: "connexion" | "inscription";
 }) {
   return (
-    <div className="page auth-ed">
-      <div className="authx">
-        <aside className="authx-poster">
-          <header className="authx-poster-top">
-            <Logo />
-            <span className="authx-issue">
-              Espace candidatures <b>N° 01</b>
+    <div className="ka">
+      <i className="ka-ring ka-r1" aria-hidden="true" />
+      <i className="ka-ring ka-r2" aria-hidden="true" />
+
+      <div className="ka-inner">
+        <header className="ka-head">
+          <span className="ka-tag">Espace candidatures</span>
+          <Link href="/" className="ka-logo" aria-label="Kandid, accueil">
+            <Mark />
+            <span className="ka-word">
+              Kandid<i>.</i>
             </span>
-          </header>
+          </Link>
+          <Link href="/" className="ka-back">
+            <span className="dot">
+              <ArrowLeft size={14} />
+            </span>
+            Retour à l&apos;accueil
+          </Link>
+        </header>
 
-          <div className="authx-head">
-            <p className="authx-kicker">
-              <span />
-              Emplois · Bourses · Programmes
-            </p>
-            <h2 className="authx-title">{sideTitle}</h2>
-            <p className="authx-text">{sideText}</p>
-          </div>
+        <main className="ka-main">
+          <aside className="ka-side">
+            <Mark className="ka-mark" />
+            <span className="ka-eyebrow">Emplois · Bourses · Programmes</span>
+            <h2>{sideTitle}</h2>
+            <p className="ka-text">{sideText}</p>
 
-          <div className="authx-collage" aria-hidden="true">
-            <figure className="authx-photo">
-              <Image
-                src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1000&q=80"
-                alt=""
-                fill
-                sizes="(max-width: 980px) 0px, 46vw"
-                priority
-              />
-            </figure>
-
-            <div className="authx-ticket">
+            <div className="ka-ticket" aria-label="Aperçu de la démonstration">
               <div>
                 <b>14</b>
                 <span>dossiers suivis</span>
@@ -70,83 +83,31 @@ export function AuthFrame({
               </div>
             </div>
 
-            <div className="authx-alert">
-              <span className="authx-alert-ico">
-                <BellRing size={14} />
-              </span>
-              <div>
-                <b>Prochaine échéance</b>
-                <span>Vibecre · dans 2 jours</span>
-              </div>
-              <ArrowUpRight size={15} />
-            </div>
-
-            <div className="authx-stamp">
-              <svg viewBox="0 0 120 120">
-                <defs>
-                  <path
-                    id="authx-circle"
-                    d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0"
-                  />
-                </defs>
-                <text>
-                  <textPath href="#authx-circle" startOffset="0">
-                    KANDID · SUIVI · CANDIDATURES · BOURSES ·
-                  </textPath>
-                </text>
-              </svg>
-              <span>
-                <Star size={20} fill="currentColor" />
-              </span>
-            </div>
-          </div>
-
-          <div className="authx-ribbon" aria-hidden="true">
-            <div className="authx-marquee">
-              {[0, 1].map((copy) => (
-                <div className="authx-marquee-group" key={copy}>
-                  {TICKER.map((item) => (
-                    <span key={item}>
-                      {item}
-                      <i>✦</i>
-                    </span>
-                  ))}
-                </div>
+            <ul className="ka-points">
+              {POINTS[mode].map((point) => (
+                <li key={point}>
+                  <i aria-hidden="true">
+                    <Check size={12} strokeWidth={3} />
+                  </i>
+                  {point}
+                </li>
               ))}
-            </div>
-          </div>
+            </ul>
+          </aside>
 
-          <footer className="authx-poster-foot">
-            <Link href="/" className="authx-back">
-              <ArrowLeft size={15} />
-              Retour à l&apos;accueil
-            </Link>
-            <span className="authx-caption">
-              Kandid — le suivi de vos candidatures, sans les oublis.
+          <section className="ka-card">
+            <span className="ka-card-tag">
+              {mode === "connexion" ? "Bon retour" : "Première visite"}
             </span>
-          </footer>
-        </aside>
-
-        <main className="authx-main">
-          <div className="authx-main-top">
-            <span className="authx-mobile-logo">
-              <Logo href="/" />
-            </span>
-            <span className="authx-folio">
-              {mode === "connexion" ? "Connexion" : "Inscription"} <i>/ 02</i>
-            </span>
-            <Link href="/" className="authx-back authx-back-mobile">
-              <ArrowLeft size={14} />
-              Accueil
-            </Link>
-          </div>
-
-          <div className="authx-form">{children}</div>
-
-          <p className="authx-legal">
-            © 2026 Kandid · Démonstration locale — aucune donnée ne quitte votre navigateur.
-          </p>
+            <div className="ka-form">{children}</div>
+          </section>
         </main>
+
+        <footer className="ka-foot">
+          <span>© 2026 Kandid</span>
+          <span>Démonstration locale — aucune donnée ne quitte votre navigateur.</span>
+          <span>Cotonou, Bénin · 2026</span>
+        </footer>
       </div>
     </div>
   );
