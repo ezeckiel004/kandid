@@ -85,7 +85,13 @@ export interface MeResponse {
 }
 
 export const api = {
-  register: (input: { name: string; email: string; password: string }) =>
+  requestRegisterCode: (input: { name: string; email: string; password: string }) =>
+    request<{ sent: boolean; expiresInMinutes: number; resendAfterSeconds: number }>(
+      "/auth/register/code",
+      { method: "POST", body: JSON.stringify(input) },
+    ),
+
+  register: (input: { email: string; code: string }) =>
     request<AuthResponse>("/auth/register", { method: "POST", body: JSON.stringify(input) }),
 
   login: (input: { email: string; password: string }) =>
