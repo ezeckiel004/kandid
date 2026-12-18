@@ -85,7 +85,9 @@ export function AssistantChat() {
     () => ({
       id: "welcome",
       role: "assistant",
-      content: `Bonjour ${profile.name.split(" ")[0] ?? profile.name}. Je suis votre assistant candidatures. Je peux rédiger une lettre de motivation, préparer un entretien ou analyser une offre.\n\nVotre suivi contient ${applications.length} dossiers, dont ${applications.filter((app) => app.type !== "emploi").length} bourses et programmes. Par quoi commence-t-on ?`,
+      content: `Bonjour ${profile.name.split(" ")[0] ?? profile.name}. Je suis votre assistant candidatures. Je peux rédiger une lettre de motivation, préparer un entretien ou analyser une offre.
+
+Votre suivi contient ${applications.length} dossiers, dont ${applications.filter((app) => app.type !== "emploi").length} bourses et programmes. Par quoi commence-t-on ?`,
       createdAt: Date.now(),
     }),
     [applications, profile.name],
