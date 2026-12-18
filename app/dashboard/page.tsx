@@ -1,168 +1,153 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
   BellRing,
   CalendarDays,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
-  MoreHorizontal,
-  Pencil,
+  Layers,
   Plus,
   Send,
   Sparkles,
 } from "lucide-react";
 import { useAppState } from "@/components/AppStateProvider";
-import { ArtAssistant, ArtOrganized, ArtPremium, ArtRelances } from "@/components/BoardArt";
 import { useShellSearch } from "@/components/shell-search";
+import {
+  buildMonths,
+  OverviewChart,
+  Sparkline,
+  type MonthPointX,
+  type SparkTone,
+} from "@/components/DashboardCharts";
+import { addDays, capitalize, orgInitials, sameDay, shortDayMonth, startOfWeek } from "@/lib/board";
 import {
   computeStats,
   daysUntil,
   formatDate,
-  formatMonth,
   formatMonthLong,
   parseDate,
   relativeDeadline,
-  toISODate,
 } from "@/lib/format";
 import {
   STATUS_LABELS,
   TYPE_LABELS,
   type Application,
   type ApplicationStatus,
+  type ApplicationType,
 } from "@/lib/types";
 
-const DAY_SHORT = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
-const WEEK_LIMIT = 4;
-const TASK_LIMIT = 3;
+const WEEKDAYS = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
+const TYPES: ApplicationType[] = ["emploi", "bourse", "programme"];
+const TYPE_COLORS: Record<ApplicationType, string> = {
+  emploi: "#2F5BFF",
+  bourse: "#D4F53C",
+  programme: "#0B1A5C",
+};
 
-function orgInitials(organisation: string): string {
-  return organisation
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase() ?? "")
-    .join("");
+interface DonutPart {
+  key: string;
+  label: string;
+  value: number;
+  color: string;
 }
 
-function shortDayMonth(value: string | null): string {
-  if (!value) return "—";
-  const date = parseDate(value);
-  return `${String(date.getDate()).padStart(2, "0")} ${formatMonth(date.getMonth()).replace(".", "")}`;
-}
-
-function startOfWeek(base: Date): Date {
-  const date = new Date(base.getFullYear(), base.getMonth(), base.getDate());
-  const offset = (date.getDay() + 6) % 7;
-  date.setDate(date.getDate() - offset);
-  return date;
-}
-
-function addDays(base: Date, days: number): Date {
-  return new Date(base.getFullYear(), base.getMonth(), base.getDate() + days);
-}
-
-function sameDay(a: Date, b: Date): boolean {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
-}
-
-function capitalize(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
-function needsAction(application: Application): boolean {
-  if (application.status === "offre" || application.status === "refus") return false;
-  const deadlineDays = daysUntil(application.deadline);
-  const followDays = daysUntil(application.nextFollowUp);
-  const deadlineSoon = deadlineDays !== null && deadlineDays >= 0 && deadlineDays <= 7;
-  const followSoon = followDays !== null && followDays <= 3;
-  return deadlineSoon || followSoon;
-}
-
-function deadlineWeight(application: Application): number {
-  const days = daysUntil(application.deadline);
-  if (days === null) return 9000;
-  if (days < 0) return 1000 + Math.abs(days);
-  return days;
-}
-
-function followWeight(application: Application): number {
-  const days = daysUntil(application.nextFollowUp);
-  if (days === null) return 9000;
-  if (days < 0) return 500 + Math.abs(days);
-  return days;
-}
-
-function statusProgress(status: ApplicationStatus): number {
-  switch (status) {
-    case "brouillon":
-      return 15;
-    case "envoyee":
-      return 35;
-    case "relancee":
-      return 55;
-    case "entretien":
-      return 75;
-    case "offre":
-      return 100;
-    default:
-      return 0;
-  }
-}
-
-function Gauge({ pct, color }: { pct: number; color: string }) {
-  const radius = 25;
+function Donut({ parts, total }: { parts: DonutPart[]; total: number }) {
+  const radius = 54;
   const circumference = 2 * Math.PI * radius;
-  const clamped = Math.max(0, Math.min(100, pct));
+  const visible = parts.filter((part) => part.value > 0);
+  const gap = visible.length > 1 ? 3 : 0;
+  let offset = 0;
+
   return (
-    <svg className="kb-gauge" viewBox="0 0 64 64" width="62" height="62" aria-hidden="true">
-      <circle cx="32" cy="32" r={radius} fill="none" stroke="#E4E8F0" strokeWidth="6.5" />
-      <circle
-        cx="32"
-        cy="32"
-        r={radius}
-        fill="none"
-        stroke={color}
-        strokeWidth="6.5"
-        strokeLinecap="round"
-        strokeDasharray={`${(circumference * clamped) / 100} ${circumference}`}
-        transform="rotate(-90 32 32)"
-      />
-      <text
-        x="32"
-        y="37"
-        textAnchor="middle"
-        fontSize="14"
-        fontWeight="800"
-        fill="#0B0F14"
-        letterSpacing="-0.04em"
+    <div className="kb-dh-donut">
+      <svg
+        viewBox="0 0 150 150"
+        role="img"
+        aria-label={`Répartition par type : ${parts
+          .map((part) => `${part.label} ${part.value}`)
+          .join(", ")}`}
       >
-        {clamped}%
-      </text>
-    </svg>
+        <circle cx="75" cy="75" r={radius} fill="none" stroke="#eef1f6" strokeWidth="18" />
+        {total > 0
+          ? visible.map((part) => {
+              const length = (part.value / total) * circumference;
+              const dash = Math.max(length - gap, 2);
+              const node = (
+                <circle
+                  key={part.key}
+                  cx="75"
+                  cy="75"
+                  r={radius}
+                  fill="none"
+                  stroke={part.color}
+                  strokeWidth="18"
+                  strokeDasharray={`${dash} ${circumference - dash}`}
+                  strokeDashoffset={-offset}
+                  transform="rotate(-90 75 75)"
+                />
+              );
+              offset += length;
+              return node;
+            })
+          : null}
+        <text x="75" y="72" textAnchor="middle" className="kb-dh-donut-num">
+          {total}
+        </text>
+        <text x="75" y="90" textAnchor="middle" className="kb-dh-donut-lbl">
+          dossier{total > 1 ? "s" : ""}
+        </text>
+      </svg>
+      <ul className="kb-dh-legend">
+        {parts.map((part) => (
+          <li key={part.key}>
+            <i style={{ background: part.color }} aria-hidden="true" />
+            <span>{part.label}</span>
+            <strong>
+              {part.value}
+              <small>{total === 0 ? 0 : Math.round((part.value / total) * 100)} %</small>
+            </strong>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
-interface WeekEvent {
-  iso: string;
+interface AgendaEvent {
+  key: string;
   kind: "deadline" | "follow";
   app: Application;
+  iso: string;
+}
+
+function deadlineOrder(application: Application): number {
+  const days = daysUntil(application.deadline);
+  return days === null ? 10000 : days;
+}
+
+function useShellSearchQuery(): string {
+  return useShellSearch()?.query ?? "";
 }
 
 export default function DashboardPage() {
-  const { visibleApplications, profile, hydrated, updateApplication } = useAppState();
-  const shellSearch = useShellSearch();
-  const query = shellSearch?.query ?? "";
+  const { visibleApplications, profile, hydrated } = useAppState();
+  const query = useShellSearchQuery();
 
+  const [months, setMonths] = useState<6 | 12>(6);
   const [weekOffset, setWeekOffset] = useState(0);
-  const [statusError, setStatusError] = useState<string | null>(null);
+  const [compactChart, setCompactChart] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 640px)");
+    const update = () => setCompactChart(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
   const filtered = useMemo(() => {
     const text = query.trim().toLowerCase();
@@ -175,79 +160,82 @@ export default function DashboardPage() {
     );
   }, [visibleApplications, query]);
 
-  const active = useMemo(
-    () => filtered.filter((application) => application.status !== "offre" && application.status !== "refus"),
-    [filtered],
-  );
-
-  const byDeadline = useMemo(
-    () => [...active].sort((a, b) => deadlineWeight(a) - deadlineWeight(b)),
-    [active],
-  );
-
-  const nextApp = byDeadline[0] ?? null;
-  const nextFollow =
-    [...active].filter((application) => application.nextFollowUp !== null).sort((a, b) => followWeight(a) - followWeight(b))[0] ??
-    null;
-  const priority =
-    [...active].filter(needsAction).sort((a, b) => deadlineWeight(a) - deadlineWeight(b))[0] ?? nextApp;
-  const nextAfter = byDeadline.find((application) => application.id !== priority?.id) ?? null;
-  const upcomingDeadlines = active.filter((application) => {
-    const days = daysUntil(application.deadline);
-    return days !== null && days >= 0;
-  }).length;
-  const todayTasks = byDeadline.slice(0, TASK_LIMIT);
-  const stacked = active.slice(0, 2);
-
+  const today = useMemo(() => new Date(), []);
   const stats = useMemo(() => computeStats(filtered), [filtered]);
   const sentCount = filtered.filter((application) => application.sentDate !== null).length;
   const answered = stats.interviews + stats.offers + stats.refused;
-  const toHandle = active.filter(needsAction).length;
-  const upToDatePct =
-    active.length === 0 ? 100 : Math.round(((active.length - toHandle) / active.length) * 100);
+  const emploiCount = filtered.filter((application) => application.type === "emploi").length;
+  const otherCount = filtered.length - emploiCount;
 
-  const today = useMemo(() => new Date(), []);
+  const last6 = useMemo(() => buildMonths(filtered, 6, today), [filtered, today]);
+  const chartData = useMemo(() => buildMonths(filtered, months, today), [filtered, months, today]);
+  const periodSent = chartData.reduce((sum, point) => sum + point.sent, 0);
+  const bestMonth = chartData.reduce<MonthPointX | null>(
+    (top, point) => (top === null || point.sent > top.sent ? point : top),
+    null,
+  );
+
+  const priorities = useMemo(
+    () =>
+      filtered
+        .filter((application) => application.status !== "offre" && application.status !== "refus")
+        .sort((a, b) => deadlineOrder(a) - deadlineOrder(b))
+        .slice(0, 4),
+    [filtered],
+  );
+
+  const events = useMemo<AgendaEvent[]>(() => {
+    const list: AgendaEvent[] = [];
+    for (const application of filtered) {
+      if (application.status === "offre" || application.status === "refus") continue;
+      if (application.deadline) {
+        list.push({ key: `${application.id}-d`, kind: "deadline", app: application, iso: application.deadline });
+      }
+      if (application.nextFollowUp) {
+        list.push({ key: `${application.id}-f`, kind: "follow", app: application, iso: application.nextFollowUp });
+      }
+    }
+    const sorted = [...list].sort((a, b) => a.iso.localeCompare(b.iso));
+    const upcoming = sorted.filter((event) => (daysUntil(event.iso) ?? 0) >= 0);
+    return (upcoming.length >= 4 ? upcoming : sorted).slice(0, 4);
+  }, [filtered]);
+
+  const nextStep = useMemo(
+    () =>
+      filtered
+        .filter(
+          (application) =>
+            application.status !== "offre" && application.status !== "refus" && application.deadline,
+        )
+        .sort((a, b) => deadlineOrder(a) - deadlineOrder(b))[0] ?? null,
+    [filtered],
+  );
+
   const weekStart = useMemo(() => addDays(startOfWeek(today), weekOffset * 7), [today, weekOffset]);
-  const days = useMemo(
+  const weekDays = useMemo(
     () => Array.from({ length: 7 }, (_, index) => addDays(weekStart, index)),
     [weekStart],
   );
-
-  const events = useMemo<WeekEvent[]>(() => {
-    const list: WeekEvent[] = [];
-    for (const application of active) {
-      if (application.deadline) list.push({ iso: application.deadline, kind: "deadline", app: application });
-      if (application.nextFollowUp)
-        list.push({ iso: application.nextFollowUp, kind: "follow", app: application });
+  const weekHasEvent = useMemo(() => {
+    const list: string[] = [];
+    for (const application of filtered) {
+      if (application.status === "offre" || application.status === "refus") continue;
+      if (application.deadline) list.push(application.deadline);
+      if (application.nextFollowUp) list.push(application.nextFollowUp);
     }
-    const start = weekStart.getTime();
-    const end = addDays(weekStart, 7).getTime();
-    return list
-      .filter((event) => {
-        const time = parseDate(event.iso).getTime();
-        return time >= start && time < end;
-      })
-      .sort(
-        (a, b) =>
-          a.iso.localeCompare(b.iso) ||
-          (a.kind === b.kind ? 0 : a.kind === "deadline" ? -1 : 1),
-      );
-  }, [active, weekStart]);
+    return list;
+  }, [filtered]);
 
-  const changeStatus = async (application: Application, status: ApplicationStatus) => {
-    setStatusError(null);
-    try {
-      const sentDate =
-        !application.sentDate && status !== "brouillon"
-          ? toISODate(new Date())
-          : application.sentDate;
-      await updateApplication(application.id, { status, sentDate });
-    } catch (error) {
-      setStatusError(
-        error instanceof Error ? error.message : "Impossible de modifier le statut. Réessayez.",
-      );
-    }
-  };
+  const donutParts: DonutPart[] = useMemo(
+    () =>
+      TYPES.map((type) => ({
+        key: type,
+        label: TYPE_LABELS[type],
+        value: filtered.filter((application) => application.type === type).length,
+        color: TYPE_COLORS[type],
+      })),
+    [filtered],
+  );
 
   if (!hydrated) {
     return (
@@ -260,230 +248,273 @@ export default function DashboardPage() {
   }
 
   const firstName = profile.name.split(" ")[0] || profile.name;
-  const priorityDays = priority ? daysUntil(priority.deadline) : null;
-  const priorityUrgent = priorityDays !== null && priorityDays <= 7;
   const monthLabel = capitalize(formatMonthLong(weekStart.getMonth()));
 
+  const kpis = [
+    {
+      key: "total",
+      label: "Dossiers suivis",
+      value: stats.total,
+      icon: <Layers size={17} aria-hidden="true" />,
+      ico: "dark",
+      foot: `${emploiCount} emploi${emploiCount > 1 ? "s" : ""} · ${otherCount} bourse${otherCount > 1 ? "s" : ""} & programme${otherCount > 1 ? "s" : ""}`,
+      tone: "lime" as SparkTone,
+      spark: last6.map((point) => point.sent),
+      dark: true,
+    },
+    {
+      key: "sent",
+      label: "Candidatures envoyées",
+      value: sentCount,
+      icon: <Send size={17} aria-hidden="true" />,
+      ico: "royal",
+      foot: `${stats.total === 0 ? 0 : Math.round((sentCount / stats.total) * 100)} % des dossiers`,
+      tone: "royal" as SparkTone,
+      spark: last6.map((point) => point.sent),
+      dark: false,
+    },
+    {
+      key: "interview",
+      label: "Entretiens",
+      value: stats.interviews,
+      icon: <CheckCircle2 size={17} aria-hidden="true" />,
+      ico: "navy",
+      foot: `${stats.offers} offre${stats.offers > 1 ? "s" : ""} · ${stats.refused} refus`,
+      tone: "navy" as SparkTone,
+      spark: last6.map((point) => point.interviews),
+      dark: false,
+    },
+    {
+      key: "rate",
+      label: "Taux de réponse",
+      value: stats.responseRate,
+      suffix: " %",
+      icon: <ArrowUpRight size={17} aria-hidden="true" />,
+      ico: "lime",
+      foot: `${answered} réponse${answered > 1 ? "s" : ""} sur ${sentCount} envoi${sentCount > 1 ? "s" : ""}`,
+      tone: "ink" as SparkTone,
+      spark: last6.map((point) => point.answered),
+      dark: false,
+    },
+  ];
+
   return (
-    <div className="kb-board">
-      <section className="kb-hero" aria-label="Accueil">
-        <div className="kb-hero-copy">
-          <h1 className="kb-greet">
-            <span className="kb-greet-row">
-              <span>Bonjour {firstName} !</span>
-              {stacked.length > 0 ? (
-                <span className="kb-hi-ava" aria-hidden="true">
-                  {stacked.map((application) => (
-                    <span key={application.id} className={`kb-ava ${application.type}`}>
-                      {orgInitials(application.organisation)}
-                    </span>
-                  ))}
-                </span>
-              ) : null}
-            </span>
-            <span className="kb-greet-q">
-              Que préparez‑vous <em>aujourd&apos;hui</em> ?
-            </span>
-          </h1>
+    <div className="kb-dh">
+      <header className="kb-dh-head">
+        <div>
+          <h1>Tableau de bord</h1>
           <p>
-            Vos candidatures d&apos;emploi, de bourse et de programme, leurs relances et leurs
-            échéances réunies au même endroit.
+            Bonjour {firstName}, voici l&apos;avancement de vos candidatures et vos prochaines
+            échéances.
           </p>
         </div>
-
-        <Link href="/dashboard/candidatures" className="kb-tile kb-tile-add" aria-label="Ajouter une candidature">
-          <span className="kb-plus">
-            <Plus size={20} strokeWidth={2.4} aria-hidden="true" />
-          </span>
+        <Link href="/dashboard/candidatures" className="kb-dh-cta">
+          <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
+          Nouvelle candidature
         </Link>
+      </header>
 
-        <Link href="/dashboard/candidatures" className="kb-tile">
-          <span className="kb-tile-art">
-            <ArtOrganized />
-          </span>
-          <span className="kb-tile-text">
-            <strong>Rester organisé</strong>
-            <small>Tous vos dossiers au même endroit</small>
-          </span>
-        </Link>
-
-        <Link href="/dashboard/relances" className="kb-tile">
-          <span className="kb-tile-art">
-            <ArtRelances />
-          </span>
-          <span className="kb-tile-text">
-            <strong>Relances au bon moment</strong>
-            <small>Chaque échéance a sa date</small>
-          </span>
-        </Link>
-
-        <Link href="/dashboard/assistant" className="kb-tile">
-          <span className="kb-tile-art">
-            <ArtAssistant />
-          </span>
-          <span className="kb-tile-text">
-            <strong>Assistant IA</strong>
-            <small>Lettres et entretiens en quelques secondes</small>
-          </span>
-        </Link>
+      <section className="kb-dh-kpis" aria-label="Indicateurs clés">
+        {kpis.map((kpi) => (
+          <article key={kpi.key} className={`kb-dh-kpi${kpi.dark ? " dark" : ""}`}>
+            <div className="kb-dh-kpi-top">
+              <span className="kb-dh-kpi-label">{kpi.label}</span>
+              <span className={`kb-dh-kpi-ico ${kpi.ico}`}>{kpi.icon}</span>
+            </div>
+            <strong className="kb-dh-kpi-value">
+              {kpi.value}
+              {kpi.suffix ?? ""}
+            </strong>
+            <span className="kb-dh-kpi-foot">{kpi.foot}</span>
+            <Sparkline values={kpi.spark} tone={kpi.tone} />
+          </article>
+        ))}
       </section>
 
-      <div className="kb-row kb-row-main">
-        <section className="kb-card kb-card-notif" aria-label="Échéances proches">
-          <header className="kb-card-head">
-            <h2>Échéances proches</h2>
-            <Link href="/dashboard/calendrier" className="kb-head-link">
-              Tout voir
-              <ArrowUpRight size={13} aria-hidden="true" />
-            </Link>
-          </header>
+      <div className="kb-dh-row">
+        <section className="kb-dh-card" aria-label="Vue d'ensemble">
+          <div className="kb-dh-card-head">
+            <div>
+              <h2>Vue d&apos;ensemble</h2>
+              <p>Envoyées et échéances par mois · {months} derniers mois</p>
+            </div>
+            <div className="kb-dh-seg" role="group" aria-label="Période du graphique">
+              <button
+                type="button"
+                className={months === 6 ? "active" : ""}
+                aria-pressed={months === 6}
+                onClick={() => setMonths(6)}
+              >
+                6 mois
+              </button>
+              <button
+                type="button"
+                className={months === 12 ? "active" : ""}
+                aria-pressed={months === 12}
+                onClick={() => setMonths(12)}
+              >
+                12 mois
+              </button>
+            </div>
+          </div>
 
-          {nextApp ? (
-            <>
-              <article className="kb-note kb-note-main">
-                <div className="kb-note-top">
-                  <span className="kb-note-title">
-                    <i className="kb-ndot" />
-                    Prochaine échéance
-                  </span>
-                  <MoreHorizontal size={16} className="kb-note-more" aria-hidden="true" />
-                </div>
-                <p className="kb-note-sub">
-                  {nextApp.organisation} · {nextApp.role}
-                </p>
-                <div className="kb-note-meta">
-                  <span>
-                    <CalendarDays size={13} aria-hidden="true" />
-                    {nextApp.deadline ? formatDate(nextApp.deadline) : "Sans date"}
-                  </span>
-                  <span>
-                    <Clock size={13} aria-hidden="true" />
-                    {relativeDeadline(nextApp.deadline)}
-                  </span>
-                </div>
-                <div className="kb-note-side">
-                  <button
-                    type="button"
-                    className="kb-mini-btn"
-                    title="Marquer comme relancée"
-                    aria-label={`Marquer ${nextApp.organisation} comme relancée`}
-                    onClick={() => void changeStatus(nextApp, "relancee")}
-                  >
-                    <Send size={14} aria-hidden="true" />
-                  </button>
-                  <Link
-                    href="/dashboard/candidatures"
-                    className="kb-mini-btn"
-                    title="Modifier le dossier"
-                    aria-label={`Modifier ${nextApp.organisation}`}
-                  >
-                    <Pencil size={14} aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-
-              {statusError ? (
-                <p className="kb-detail-error" role="alert">
-                  {statusError}
-                </p>
-              ) : null}
-
-              {nextFollow ? (
-                <Link href="/dashboard/relances" className="kb-note kb-note-follow">
-                  <div className="kb-note-top">
-                    <strong>Relance · {nextFollow.organisation}</strong>
-                    <MoreHorizontal size={16} className="kb-note-more" aria-hidden="true" />
-                  </div>
-                  <p className="kb-note-sub">
-                    Prévue le {formatDate(nextFollow.nextFollowUp)} ·{" "}
-                    {relativeDeadline(nextFollow.nextFollowUp)}
-                  </p>
-                  <p className="kb-note-preview">
-                    Bonjour, je me permets de revenir vers vous au sujet de ma candidature pour le
-                    poste de {nextFollow.role.toLowerCase()}…
-                  </p>
-                </Link>
-              ) : null}
-            </>
-          ) : (
-            <p className="kb-empty-line">Aucune échéance en cours pour ces dossiers.</p>
-          )}
-
-          <div className="kb-notif-foot">
+          <div className="kb-dh-chart-legend">
             <span>
-              <i aria-hidden="true" />
-              {upcomingDeadlines} échéance{upcomingDeadlines > 1 ? "s" : ""} à venir
+              <i style={{ background: "#2f5bff" }} aria-hidden="true" />
+              Envoyées
             </span>
-            <Link href="/dashboard/calendrier" className="kb-head-link">
-              Calendrier
-              <ArrowUpRight size={13} aria-hidden="true" />
-            </Link>
+            <span>
+              <i style={{ background: "#0b1a5c" }} aria-hidden="true" />
+              Échéances
+            </span>
+          </div>
+
+          <OverviewChart data={chartData} compact={compactChart} />
+
+          <div className="kb-dh-chart-foot">
+            <span>
+              <b>{periodSent}</b> candidature{periodSent > 1 ? "s" : ""} envoyée
+              {periodSent > 1 ? "s" : ""} sur la période
+            </span>
+            <span>
+              Meilleur mois : <b>{bestMonth && bestMonth.sent > 0 ? `${bestMonth.label} (${bestMonth.sent})` : "—"}</b>
+            </span>
           </div>
         </section>
 
-        <section className="kb-card kb-card-prio" aria-label="Priorités">
-          <header className="kb-card-head">
-            <h2>Priorités</h2>
-            <Link href="/dashboard/candidatures" className="kb-head-link">
-              <Pencil size={13} aria-hidden="true" />
-              Modifier
+        <section className="kb-dh-card" aria-label="Répartition par type">
+          <div className="kb-dh-card-head">
+            <div>
+              <h2>Par type de dossier</h2>
+              <p>Emplois, bourses et programmes</p>
+            </div>
+            <Link href="/dashboard/statistiques" className="kb-dh-link">
+              Détail
+              <ArrowUpRight size={13} aria-hidden="true" />
             </Link>
-          </header>
+          </div>
+          <Donut parts={donutParts} total={filtered.length} />
+        </section>
+      </div>
 
-          {priority ? (
-            <article className="kb-prio">
-              <div className="kb-prio-tags">
-                <span>{STATUS_LABELS[priority.status]}</span>
-                <span>{relativeDeadline(priority.deadline)}</span>
-              </div>
-              <div className="kb-prio-title-row">
-                <strong>{priority.role}</strong>
-                <span className={`kb-level${priorityUrgent ? " hot" : ""}`}>
-                  {priorityUrgent ? "Urgent" : "À suivre"}
-                </span>
-              </div>
-              {priority.notes ? <p className="kb-prio-note">{priority.notes}</p> : null}
-              {nextAfter ? (
-                <div className="kb-prio-next">
-                  <span className="kb-prio-next-k">Ensuite</span>
-                  <span className="kb-prio-next-v">
-                    {nextAfter.organisation} · {relativeDeadline(nextAfter.deadline)}
-                  </span>
-                </div>
-              ) : null}
-              <div className="kb-prio-foot">
-                <span className={`kb-chip-pill ${priority.type}`}>
-                  {TYPE_LABELS[priority.type]}
-                </span>
-                <span className="kb-prio-org">
-                  {priority.organisation}
-                  <span className={`kb-ava sm ${priority.type}`} aria-hidden="true">
-                    {orgInitials(priority.organisation)}
-                  </span>
-                </span>
-              </div>
-            </article>
+      <div className="kb-dh-row kb-dh-row-3">
+        <section className="kb-dh-card" aria-label="Dossiers prioritaires">
+          <div className="kb-dh-card-head">
+            <div>
+              <h2>Dossiers prioritaires</h2>
+              <p>Les échéances les plus proches</p>
+            </div>
+            <Link href="/dashboard/candidatures" className="kb-dh-link">
+              Tout voir
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
+          </div>
+
+          {priorities.length === 0 ? (
+            <p className="kb-dh-empty">Aucun dossier en cours pour le moment.</p>
           ) : (
-            <p className="kb-empty-line">Aucun dossier en cours.</p>
+            <table className="kb-dh-table">
+              <thead>
+                <tr>
+                  <th scope="col">Organisation</th>
+                  <th scope="col">Statut</th>
+                  <th scope="col">Échéance</th>
+                </tr>
+              </thead>
+              <tbody>
+                {priorities.map((application) => {
+                  const days = daysUntil(application.deadline);
+                  const late = days !== null && days < 0;
+                  return (
+                    <tr key={application.id}>
+                      <td>
+                        <span className="kb-dh-org">
+                          <span className={`kb-dh-logo ${application.type}`}>
+                            {orgInitials(application.organisation)}
+                          </span>
+                          <span className="kb-dh-org-txt">
+                            <strong>{application.organisation}</strong>
+                            <small>{application.role}</small>
+                          </span>
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`kb-dh-tag ${application.status}`}>
+                          {STATUS_LABELS[application.status]}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`kb-dh-date${late ? " late" : ""}`}>
+                          <strong>{application.deadline ? shortDayMonth(application.deadline) : "—"}</strong>
+                          <small>
+                            {application.deadline ? relativeDeadline(application.deadline) : "Sans date"}
+                          </small>
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           )}
-
-          <Link href="/dashboard/candidatures" className="kb-add-line">
-            <span className="kb-add-plus">
-              <Plus size={15} aria-hidden="true" />
-            </span>
-            Ajouter une candidature
-          </Link>
         </section>
 
-        <section className="kb-card kb-card-cal" aria-label="Calendrier des échéances">
-          <header className="kb-card-head kb-cal-head">
-            <h2>
-              {monthLabel} {weekStart.getFullYear()}
-            </h2>
-            <div className="kb-cal-nav">
+        <section className="kb-dh-card" aria-label="Échéances et relances">
+          <div className="kb-dh-card-head">
+            <div>
+              <h2>Échéances &amp; relances</h2>
+              <p>Les prochains rendez-vous à ne pas manquer</p>
+            </div>
+            <Link href="/dashboard/calendrier" className="kb-dh-link">
+              Agenda
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
+          </div>
+
+          {events.length === 0 ? (
+            <p className="kb-dh-empty">Aucune échéance enregistrée pour le moment.</p>
+          ) : (
+            <div className="kb-dh-events">
+              {events.map((event) => {
+                const days = daysUntil(event.iso);
+                const late = days !== null && days < 0;
+                return (
+                  <Link
+                    key={event.key}
+                    href={event.kind === "deadline" ? "/dashboard/calendrier" : "/dashboard/relances"}
+                    className="kb-dh-ev"
+                  >
+                    <span className={`kb-dh-ev-ico${event.kind === "follow" ? " follow" : ""}`} aria-hidden="true">
+                      {event.kind === "deadline" ? <CalendarDays size={16} /> : <BellRing size={16} />}
+                    </span>
+                    <span className="kb-dh-ev-body">
+                      <strong>{event.app.organisation}</strong>
+                      <small>
+                        {event.kind === "deadline" ? "Échéance" : "Relance"} · {event.app.role}
+                      </small>
+                    </span>
+                    <span className={`kb-dh-ev-chip${late ? " late" : event.kind === "follow" ? " follow" : ""}`}>
+                      {shortDayMonth(event.iso)}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <section className="kb-dh-card" aria-label="Cette semaine">
+          <div className="kb-dh-card-head">
+            <div>
+              <h2>
+                {monthLabel} {weekStart.getFullYear()}
+              </h2>
+              <p>Votre semaine en un coup d&apos;œil</p>
+            </div>
+            <div className="kb-dh-nav">
               <button
                 type="button"
-                className="kb-round"
+                className="kb-dh-round"
                 aria-label="Semaine précédente"
                 onClick={() => setWeekOffset((value) => value - 1)}
               >
@@ -491,229 +522,58 @@ export default function DashboardPage() {
               </button>
               <button
                 type="button"
-                className="kb-round"
+                className="kb-dh-round"
                 aria-label="Semaine suivante"
                 onClick={() => setWeekOffset((value) => value + 1)}
               >
                 <ChevronRight size={15} aria-hidden="true" />
               </button>
             </div>
-          </header>
+          </div>
 
-          <div className="kb-week" role="list" aria-label="Jours de la semaine">
-            {days.map((day, index) => {
+          <div className="kb-dh-week" role="list" aria-label="Jours de la semaine">
+            {weekDays.map((day, index) => {
               const isToday = sameDay(day, today);
-              const hasEvent = events.some((event) => sameDay(parseDate(event.iso), day));
+              const hasEvent = weekHasEvent.some((iso) => sameDay(parseDate(iso), day));
               return (
                 <div
                   key={day.toISOString()}
                   role="listitem"
-                  className={`kb-day${isToday ? " today" : ""}${hasEvent ? " has-ev" : ""}`}
-                  aria-label={`${DAY_SHORT[index] ?? ""} ${day.getDate()}`}
+                  className={`kb-dh-day${isToday ? " today" : ""}${hasEvent ? " has-ev" : ""}`}
+                  aria-label={`${WEEKDAYS[index] ?? ""} ${day.getDate()}`}
                 >
-                  <small>{DAY_SHORT[index]}</small>
+                  <small>{WEEKDAYS[index]}</small>
                   <span>{day.getDate()}</span>
+                  <i aria-hidden="true" />
                 </div>
               );
             })}
           </div>
 
-          <div className="kb-timeline">
-            {events.length === 0 ? (
-              <p className="kb-empty-line">Aucune échéance sur cette semaine.</p>
-            ) : (
-              events.slice(0, WEEK_LIMIT).map((event) => {
-                const date = parseDate(event.iso);
-                return (
-                  <div className="kb-ev" key={`${event.app.id}-${event.kind}`}>
-                    <div className="kb-ev-date">
-                      <span>
-                        {DAY_SHORT[(date.getDay() + 6) % 7]} {date.getDate()}{" "}
-                        {formatMonth(date.getMonth()).replace(".", "")}
-                      </span>
-                      <i aria-hidden="true" />
-                    </div>
-                    <Link href="/dashboard/calendrier" className="kb-ev-row">
-                      <span className={`kb-ev-ico ${event.kind}`} aria-hidden="true">
-                        {event.kind === "deadline" ? (
-                          <CalendarDays size={15} />
-                        ) : (
-                          <BellRing size={15} />
-                        )}
-                      </span>
-                      <span className="kb-ev-body">
-                        <strong>{event.app.organisation}</strong>
-                        <small>
-                          <i className={`kb-ev-dot ${event.kind}`} aria-hidden="true" />
-                          {event.kind === "deadline" ? "Échéance" : "Relance"} · {event.app.role}
-                        </small>
-                      </span>
-                      <MoreHorizontal size={15} className="kb-ev-more" aria-hidden="true" />
-                    </Link>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </section>
-      </div>
-
-      <div className="kb-row kb-row-bottom">
-        <section className="kb-card kb-tasks" aria-label="Dossiers du jour">
-          <header className="kb-card-head kb-tasks-head">
-            <div className="kb-tasks-title">
-              <h2>Dossiers du jour</h2>
-              {stacked.length > 0 ? (
-                <span className="kb-ava-stack" aria-hidden="true">
-                  {stacked.map((application) => (
-                    <span key={application.id} className={`kb-ava sm ${application.type}`}>
-                      {orgInitials(application.organisation)}
-                    </span>
-                  ))}
-                </span>
-              ) : null}
-            </div>
-            <div className="kb-tasks-tools">
-              <Link
-                href="/dashboard/assistant"
-                className="kb-mini-btn"
-                aria-label="Ouvrir l'assistant IA"
-                title="Assistant IA"
-              >
-                <Sparkles size={14} aria-hidden="true" />
-              </Link>
-              <Link href="/dashboard/candidatures" className="kb-head-link">
-                <Pencil size={13} aria-hidden="true" />
-                Tout voir
-              </Link>
-            </div>
-          </header>
-
-          <div className="kb-task-list">
-            {todayTasks.length === 0 ? (
-              <p className="kb-empty-line">Aucun dossier à suivre pour le moment.</p>
-            ) : (
-              todayTasks.map((application) => {
-                const pct = statusProgress(application.status);
-                return (
-                  <Link
-                    key={application.id}
-                    href="/dashboard/candidatures"
-                    className="kb-task"
-                  >
-                    <span className="kb-task-name">
-                      <strong>{application.organisation}</strong>
-                      <small>{application.role}</small>
-                    </span>
-                    <span className="kb-task-meta">
-                      <small>Statut</small>
-                      <strong>{STATUS_LABELS[application.status]}</strong>
-                    </span>
-                    <span className="kb-task-prog">
-                      <span className="kb-task-pct">{pct}%</span>
-                      <span className="kb-bar" aria-hidden="true">
-                        <i style={{ width: `${Math.max(pct, 4)}%` }} />
-                      </span>
-                    </span>
-                    <span className="kb-task-end">
-                      <span className={`kb-ava sm ${application.type}`} aria-hidden="true">
-                        {orgInitials(application.organisation)}
-                      </span>
-                      <span className="kb-task-date">
-                        <CalendarDays size={12} aria-hidden="true" />
-                        {shortDayMonth(application.deadline)}
-                      </span>
-                    </span>
-                  </Link>
-                );
-              })
-            )}
-          </div>
-        </section>
-
-        <aside className="kb-promo" aria-label="Assistant IA">
-          <div className="kb-promo-art" aria-hidden="true">
-            <ArtPremium />
-          </div>
-          <div className="kb-promo-body">
-            <h2>Assistant IA</h2>
-            <p>
-              Lettres, analyses d&apos;offres et simulations d&apos;entretien, prêts en quelques
-              secondes.
-            </p>
-            <Link href="/dashboard/assistant" className="kb-promo-btn">
-              Essayer
-            </Link>
-          </div>
-        </aside>
-
-        <div className="kb-side">
-          <div className="kb-gauges">
-            <article className="kb-gauge-card" aria-label="Taux de réponse">
-              <div className="kb-gauge-top">
-                <Gauge pct={stats.responseRate} color="#2F5BFF" />
-                <div className="kb-gauge-body">
-                  <span className="kb-kicker royal">Taux de réponse</span>
-                  <strong>Réponses</strong>
-                </div>
-              </div>
+          {nextStep ? (
+            <div className="kb-dh-next">
+              <span className="kb-dh-next-k">Prochaine échéance</span>
+              <strong>
+                {nextStep.organisation} — {nextStep.role}
+              </strong>
               <small>
-                {answered} réponse{answered > 1 ? "s" : ""} sur {sentCount} dossier
-                {sentCount > 1 ? "s" : ""} envoyé{sentCount > 1 ? "s" : ""}
+                {nextStep.deadline ? formatDate(nextStep.deadline) : "Sans date"} ·{" "}
+                {relativeDeadline(nextStep.deadline)}
               </small>
-            </article>
-
-            <article className="kb-gauge-card" aria-label="Dossiers à jour">
-              <div className="kb-gauge-top">
-                <Gauge pct={upToDatePct} color="#0B1A5C" />
-                <div className="kb-gauge-body">
-                  <span className="kb-kicker navy">Dossiers à jour</span>
-                  <strong>Suivi</strong>
-                </div>
+              <div className="kb-dh-next-actions">
+                <Link href="/dashboard/assistant" className="kb-dh-next-btn">
+                  <Sparkles size={13} aria-hidden="true" />
+                  Préparer avec l&apos;IA
+                </Link>
+                <Link href="/dashboard/candidatures" className="kb-dh-next-link">
+                  Voir le dossier
+                </Link>
               </div>
-              <small>
-                {toHandle} dossier{toHandle > 1 ? "s" : ""} à traiter cette semaine
-              </small>
-              <Link href="/dashboard/statistiques" className="kb-gauge-btn">
-                Statistiques
-              </Link>
-            </article>
-          </div>
-
-          <article className="kb-card kb-next" aria-label="Prochaine étape">
-            <header className="kb-card-head">
-              <h2>Prochaine étape</h2>
-              <Link href="/dashboard/candidatures" className="kb-head-link">
-                <Pencil size={13} aria-hidden="true" />
-                Modifier
-              </Link>
-            </header>
-
-            {nextApp ? (
-              <>
-                <span className="kb-next-date">
-                  <i aria-hidden="true" />
-                  {nextApp.deadline ? formatDate(nextApp.deadline) : "Sans date"} ·{" "}
-                  {relativeDeadline(nextApp.deadline)}
-                </span>
-                <p className="kb-next-text">
-                  {nextApp.organisation} — {nextApp.role}
-                  {nextApp.location ? `, ${nextApp.location}` : ""}
-                </p>
-                <div className="kb-next-actions">
-                  <Link href="/dashboard/candidatures" className="kb-btn-soft">
-                    Voir le dossier
-                  </Link>
-                  <Link href="/dashboard/assistant" className="kb-btn-royal">
-                    Préparer
-                  </Link>
-                </div>
-              </>
-            ) : (
-              <p className="kb-empty-line">Aucune échéance à venir.</p>
-            )}
-          </article>
-        </div>
+            </div>
+          ) : (
+            <p className="kb-dh-empty">Aucune échéance à venir.</p>
+          )}
+        </section>
       </div>
     </div>
   );
