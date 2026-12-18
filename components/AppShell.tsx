@@ -26,8 +26,10 @@ import {
   useAppState,
   type Focus,
 } from "./AppStateProvider";
+import { CvUploader } from "./CvUploader";
 import { Logo } from "./Logo";
 import { ShellSearchContext } from "./shell-search";
+import { hasCv } from "@/lib/cv";
 import { storage } from "@/lib/storage";
 import { daysUntil } from "@/lib/format";
 
@@ -169,14 +171,45 @@ function ProfileMenu({ align }: { align: "rail" | "top" }) {
 function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { applications, focus, setFocus, profile } = useAppState();
+  const { applications, focus, setFocus, profile, hydrated } = useAppState();
   const [query, setQuery] = useState("");
+  const [signedIn, setSignedIn] = useState(false);
 
   const isHome = pathname === "/dashboard";
 
   useEffect(() => {
     setQuery("");
   }, [pathname]);
+
+  useEffect(() => {
+    setSignedIn(storage.isSignedIn());
+  }, []);
+
+  const needsCv = hydrated && signedIn && !hasCv(profile);
+
+  if (needsCv) {
+    const signOut = () => {
+      storage.signOut();
+      router.push("/");
+    };
+    return (
+      <div className="cv-gate">
+        <div className="cv-gate-card">
+          <span className="cv-gate-tag">Dernière étape</span>
+          <h1>Ajoutez votre CV pour continuer</h1>
+          <p>
+            Votre assistant a besoin de votre CV pour remplir votre profil : formation,
+            expériences, compétences et langues. Sans lui, il vous posera des questions que votre
+            CV contient déjà. L&apos;import est obligatoire.
+          </p>
+          <CvUploader label="Analyser mon CV et continuer" />
+          <button type="button" className="link-btn" onClick={signOut}>
+            Se déconnecter
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const alertCount = applications.filter((application) => {
     if (application.status === "offre" || application.status === "refus") return false;
