@@ -10,6 +10,8 @@ import {
   Send,
   Sparkles,
 } from "lucide-react";
+import { LandingMotion } from "@/components/LandingMotion";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 function Mark({ className }: { className?: string }) {
   return (
@@ -127,6 +129,7 @@ const FAQ = [
 export default function HomePage() {
   return (
     <div className="kl">
+      <LandingMotion />
       <div className="kl-sheet">
         <div className="kl-decor" aria-hidden="true">
           <i />
@@ -152,6 +155,7 @@ export default function HomePage() {
               <Link href="/connexion" className="kl-plain">
                 Connexion
               </Link>
+              <ThemeToggle />
               <Link href="/inscription" className="kl-pill-outline">
                 Créer un compte
                 <span className="dot">
