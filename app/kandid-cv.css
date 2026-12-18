@@ -1,8 +1,13 @@
 /* ------------------------------------------------------------------
-   Import du CV à l'inscription
+   Import du CV : inscription, paramètres et étape obligatoire
    ------------------------------------------------------------------ */
 
-.ka-form .cv-drop {
+.cv-uploader {
+  display: grid;
+  gap: 12px;
+}
+
+.cv-drop {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -19,14 +24,14 @@
   transition: border-color 0.18s ease, background 0.18s ease;
 }
 
-.ka-form .cv-drop:hover,
-.ka-form .cv-drop:focus-visible {
+.cv-drop:hover,
+.cv-drop:focus-visible {
   border-color: #2f5bff;
   background: #eef3ff;
   outline: none;
 }
 
-.ka-form .cv-drop-icon {
+.cv-drop-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -37,17 +42,17 @@
   color: #0b0f14;
 }
 
-.ka-form .cv-drop strong {
+.cv-drop strong {
   font-size: 14px;
   font-weight: 700;
 }
 
-.ka-form .cv-drop span:last-child {
+.cv-drop span:last-child {
   font-size: 12px;
   color: #5a6478;
 }
 
-.ka-form .cv-file {
+.cv-file {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -57,7 +62,7 @@
   background: #f7f9fc;
 }
 
-.ka-form .cv-file-icon {
+.cv-file-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -69,14 +74,14 @@
   color: #2f5bff;
 }
 
-.ka-form .cv-file-meta {
+.cv-file-meta {
   display: grid;
   gap: 2px;
   min-width: 0;
   flex: 1;
 }
 
-.ka-form .cv-file-meta strong {
+.cv-file-meta strong {
   overflow: hidden;
   font-size: 13px;
   font-weight: 600;
@@ -85,12 +90,12 @@
   white-space: nowrap;
 }
 
-.ka-form .cv-file-meta small {
+.cv-file-meta small {
   font-size: 11.5px;
   color: #5a6478;
 }
 
-.ka-form .cv-file-remove {
+.cv-file-remove {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -104,23 +109,23 @@
   cursor: pointer;
 }
 
-.ka-form .cv-file-remove:hover {
+.cv-file-remove:hover {
   background: rgba(11, 15, 20, 0.07);
   color: #0b0f14;
 }
 
-.ka-form .cv-change {
+.cv-change {
   align-self: flex-start;
   margin-top: -2px;
   font-size: 12.5px;
 }
 
-.ka-form .cv-done {
+.cv-done {
   display: grid;
   gap: 14px;
 }
 
-.ka-form .cv-done-head {
+.cv-done-head {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -132,14 +137,14 @@
   font-size: 13.5px;
 }
 
-.ka-form .cv-done-text {
+.cv-done-text {
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
   color: #5a6478;
 }
 
-.ka-form .cv-summary {
+.cv-summary {
   display: grid;
   gap: 10px;
   margin: 0;
@@ -151,12 +156,12 @@
   overflow-y: auto;
 }
 
-.ka-form .cv-summary > div {
+.cv-summary > div {
   display: grid;
   gap: 2px;
 }
 
-.ka-form .cv-summary dt {
+.cv-summary dt {
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -164,7 +169,7 @@
   color: #2f5bff;
 }
 
-.ka-form .cv-summary dd {
+.cv-summary dd {
   margin: 0;
   font-size: 12.5px;
   line-height: 1.5;
@@ -173,6 +178,95 @@
   overflow-wrap: anywhere;
 }
 
-.ka-form .cv-done .btn {
+.cv-done .btn {
   margin-top: 2px;
+}
+
+.settings-card .cv-summary {
+  margin-bottom: 14px;
+}
+
+.cv-required {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 11px 13px;
+  border: 1px solid rgba(224, 69, 95, 0.25);
+  border-radius: 12px;
+  background: #fdecef;
+  color: #b81e39;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cv-required svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* Étape obligatoire avant l'accès au tableau de bord */
+
+.cv-gate {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+}
+
+.cv-gate-card {
+  display: grid;
+  gap: 14px;
+  width: min(520px, 100%);
+  padding: 28px 24px;
+  border: 1px solid rgba(11, 15, 20, 0.07);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  color: #0b0f14;
+}
+
+.cv-gate-tag {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #d4f53c;
+  color: #0b0f14;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cv-gate-card h1 {
+  margin: 0;
+  color: #0b0f14;
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.cv-gate-card p {
+  margin: 0;
+  color: #5a6478;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.cv-gate-card > .link-btn {
+  justify-self: center;
+}
+
+@media (max-width: 480px) {
+  .cv-gate-card {
+    padding: 22px 18px;
+  }
+
+  .cv-gate-card h1 {
+    font-size: 21px;
+  }
 }

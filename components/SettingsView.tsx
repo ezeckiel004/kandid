@@ -2,14 +2,16 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Check, LogOut, Moon, RotateCcw, Save, Sun } from "lucide-react";
+import { AlertCircle, Check, LogOut, Moon, Save, Sun } from "lucide-react";
 import { initials, useAppState } from "./AppStateProvider";
+import { CvSummary, CvUploader } from "./CvUploader";
+import { hasCv } from "@/lib/cv";
 import { storage } from "@/lib/storage";
 import type { Profile } from "@/lib/types";
 
 export function SettingsView() {
   const router = useRouter();
-  const { profile, setProfile, preferences, setPreferences, resetDemo } = useAppState();
+  const { profile, setProfile, preferences, setPreferences } = useAppState();
   const [draft, setDraft] = useState<Profile>(profile);
   const [saved, setSaved] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
@@ -60,6 +62,26 @@ export function SettingsView() {
 
       <div className="settings-grid">
         <div className="panel-stack">
+          <div className="glass settings-card">
+            <h3>Mon CV</h3>
+            <p className="sub">
+              Ajoutez ou remplacez votre CV. L&apos;assistant lit votre parcours pour éviter de
+              vous demander les mêmes informations dans le chat.
+            </p>
+            {hasCv(profile) ? (
+              <CvSummary profile={profile} />
+            ) : (
+              <div className="cv-required">
+                <AlertCircle size={15} />
+                <span>
+                  Aucun CV importé. L&apos;import de votre CV est obligatoire pour utiliser votre
+                  espace.
+                </span>
+              </div>
+            )}
+            <CvUploader label={hasCv(profile) ? "Remplacer mon CV" : "Importer mon CV"} />
+          </div>
+
           <form className="glass settings-card" onSubmit={saveProfile}>
             <h3>Profil</h3>
             <p className="sub">Ces informations apparaissent dans l&apos;en-tête et dans l&apos;assistant.</p>
@@ -208,7 +230,7 @@ export function SettingsView() {
         <div className="panel-stack">
           <div className="glass settings-card">
             <h3>Compte</h3>
-            <p className="sub">Session de démonstration, sans serveur.</p>
+            <p className="sub">Session de démonstration, sans authentification.</p>
             <div className="avatar-row" style={{ borderBottom: "none", paddingBottom: 0 }}>
               <span className="avatar">{initials(profile.name)}</span>
               <div>
@@ -222,31 +244,11 @@ export function SettingsView() {
             </button>
           </div>
 
-          <div className="glass settings-card danger-zone">
-            <h3>Données de démonstration</h3>
-            <p className="sub">
-              Vos ajouts sont conservés dans ce navigateur. Vous pouvez revenir aux 14 dossiers
-              d&apos;origine.
-            </p>
-            <button
-              type="button"
-              className="btn btn-danger btn-block"
-              onClick={() => {
-                if (window.confirm("Remplacer vos candidatures par les données de démonstration ?")) {
-                  resetDemo();
-                }
-              }}
-            >
-              <RotateCcw size={15} />
-              Réinitialiser les données
-            </button>
-          </div>
-
           <div className="glass settings-card">
             <h3>À propos</h3>
             <p className="sub" style={{ marginBottom: 0 }}>
-              Kandid · version de démonstration. Aucune donnée ne quitte votre navigateur.
-              Aucun mot de passe n&apos;est enregistré.
+              Kandid · version de démonstration. Les candidatures sont enregistrées dans une base
+              de données Postgres. Aucun mot de passe n&apos;est enregistré.
             </p>
           </div>
         </div>
