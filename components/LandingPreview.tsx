@@ -4,12 +4,12 @@ export function LandingPreview() {
   return (
     <div className="preview-wrap">
       <div className="preview-glow" aria-hidden="true" />
-      <div className="preview" role="img" aria-label="Aperçu du tableau de bord Kandid">
+      <div className="preview" role="img" aria-label="Aperçu du tableau de bord Candidatures IA">
         <div className="preview-bar">
           <i />
           <i />
           <i />
-          <span>kandid.app / tableau de bord</span>
+          <span>candidatures.app / tableau de bord</span>
         </div>
 
         <div className="preview-body">
@@ -42,17 +42,17 @@ export function LandingPreview() {
 
           <div>
             <div className="preview-row">
-              <span className="preview-avatar">EP</span>
+              <span className="preview-avatar">BE</span>
               <div>
-                <p>EPFL Excellence Fellowship</p>
-                <small>Bourse · Lausanne</small>
+                <p>Bourse Exemple</p>
+                <small>Bourse · Paris</small>
               </div>
               <span className="mini-status">Envoyée</span>
             </div>
             <div className="preview-row">
-              <span className="preview-avatar">VB</span>
+              <span className="preview-avatar">SE</span>
               <div>
-                <p>Vibecro · React Native</p>
+                <p>Startup Exemple · React Native</p>
                 <small>Entretien le 12 déc.</small>
               </div>
               <span className="mini-status">Entretien</span>
@@ -66,7 +66,7 @@ export function LandingPreview() {
           IA
         </span>
         <span>
-          <b>Lettre prête</b> · EPFL
+          <b>Lettre prête</b> · Bourse Exemple
         </span>
       </div>
     </div>

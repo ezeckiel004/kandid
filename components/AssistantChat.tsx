@@ -14,7 +14,7 @@ import {
   Target,
   X,
 } from "lucide-react";
-import { useAppState } from "./AppStateProvider";
+import { initials, useAppState } from "./AppStateProvider";
 import { ApiError, api, apiEnabled } from "@/lib/api";
 import { storage } from "@/lib/storage";
 import { generateReply } from "@/lib/ai";
@@ -23,18 +23,18 @@ import type { ChatMessage } from "@/lib/types";
 const QUICK_PROMPTS = [
   {
     icon: FileText,
-    label: "Rédige une lettre de motivation pour EPFL",
-    text: "Rédige une lettre de motivation pour la bourse EPFL Excellence Fellowship.",
+    label: "Rédige une lettre de motivation",
+    text: "Rédige une lettre de motivation pour mon dossier le plus urgent.",
   },
   {
     icon: MessageSquare,
-    label: "Prépare mon entretien avec Vibecro",
-    text: "Prépare mon entretien avec Vibecro pour le poste de développeur React Native.",
+    label: "Prépare mon entretien",
+    text: "Prépare mon entretien pour mon dossier en cours.",
   },
   {
     icon: Target,
-    label: "Analyse l'offre de Yango Tech",
-    text: "Analyse l'offre de Yango Tech : poste TypeScript à distance, équipe produit, test technique de quatre heures.",
+    label: "Analyse une offre",
+    text: "Analyse l'offre de mon dossier en cours : points forts et points à renforcer.",
   },
   {
     icon: Lightbulb,
@@ -74,9 +74,9 @@ export function AssistantChat() {
   const [imageError, setImageError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [suggestions, setSuggestions] = useState<string[]>([
-    "Rédige une lettre pour Digital Future Lab",
-    "Prépare mon entretien Vibecro",
-    "Analyse la bourse EPFL",
+    "Rédige une lettre de motivation",
+    "Prépare mon entretien",
+    "Analyse une offre d'emploi",
   ]);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const timers = useRef<number[]>([]);
@@ -233,11 +233,13 @@ export function AssistantChat() {
     storage.clearChat();
     setMessages([greeting]);
     setSuggestions([
-      "Rédige une lettre pour Digital Future Lab",
-      "Prépare mon entretien Vibecro",
-      "Analyse la bourse EPFL",
+      "Rédige une lettre de motivation",
+      "Prépare mon entretien",
+      "Analyse une offre d'emploi",
     ]);
   };
+
+  const userInitials = initials(profile.name) || "Vous";
 
   return (
     <div className="chat-shell">
@@ -280,7 +282,7 @@ export function AssistantChat() {
               </div>
             ) : (
               <div className="msg user" key={message.id}>
-                <span className="mini-avatar">KE</span>
+                <span className="mini-avatar">{userInitials}</span>
                 <div className="bubble">
                   {message.imageUrl ? (
                     <img className="chat-image" src={message.imageUrl} alt="Offre importée" />
