@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import {
+  AlertCircle,
   Bot,
   FileText,
+  ImagePlus,
   Lightbulb,
   MessageSquare,
   RotateCcw,
   Send,
   Sparkles,
   Target,
+  X,
 } from "lucide-react";
 import { useAppState } from "./AppStateProvider";
 import { ApiError, api, apiEnabled } from "@/lib/api";
@@ -55,11 +58,21 @@ function RichText({ text }: { text: string }) {
   );
 }
 
+interface PendingImage {
+  name: string;
+  mimeType: "image/jpeg" | "image/png" | "image/webp";
+  data: string;
+  dataUrl: string;
+}
+
 export function AssistantChat() {
   const { applications, profile, focus } = useAppState();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
+  const [pendingImage, setPendingImage] = useState<PendingImage | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [suggestions, setSuggestions] = useState<string[]>([
     "Rédige une lettre pour Digital Future Lab",
     "Prépare mon entretien Vibecro",
@@ -100,8 +113,43 @@ export function AssistantChat() {
     };
   }, []);
 
+  const pickImage = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setImageError(null);
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setImageError("Format accepté : JPG, PNG ou WebP.");
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      setImageError("L’image dépasse 4 Mo. Choisissez une image plus légère.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result ?? "");
+      const comma = dataUrl.indexOf(",");
+      if (comma < 0) {
+        setImageError("Lecture de l’image impossible.");
+        return;
+      }
+      setPendingImage({
+        name: file.name,
+        mimeType: file.type as PendingImage["mimeType"],
+        data: dataUrl.slice(comma + 1),
+        dataUrl,
+      });
+    };
+    reader.onerror = () => setImageError("Lecture de l’image impossible.");
+    reader.readAsDataURL(file);
+  };
+
   const send = (raw: string) => {
-    const text = raw.trim();
+    const image = pendingImage;
+    const text = raw.trim() || (image ? "Analyse cette offre." : "");
     if (!text || typing) return;
 
     const userMessage: ChatMessage = {
@@ -109,6 +157,7 @@ export function AssistantChat() {
       role: "user",
       content: text,
       createdAt: Date.now(),
+      ...(image ? { imageUrl: image.dataUrl } : {}),
     };
     const history = messages
       .filter((message) => message.id !== "welcome")
@@ -117,12 +166,25 @@ export function AssistantChat() {
 
     setMessages((current) => [...current, userMessage]);
     setInput("");
+    setPendingImage(null);
+    setImageError(null);
     setTyping(true);
 
     if (apiEnabled) {
       void api
-        .assistantChat({ message: text, history })
-        .then(({ reply }) => {
+        .assistantChat({
+          message: text,
+          history,
+          ...(image ? { image: { mimeType: image.mimeType, data: image.data } } : {}),
+        })
+        .then(({ reply, imageUrl }) => {
+          if (image && imageUrl) {
+            setMessages((current) =>
+              current.map((message) =>
+                message.id === userMessage.id ? { ...message, imageUrl } : message,
+              ),
+            );
+          }
           const assistantMessage: ChatMessage = {
             id: `a-${Date.now()}`,
             role: "assistant",
@@ -219,7 +281,12 @@ export function AssistantChat() {
             ) : (
               <div className="msg user" key={message.id}>
                 <span className="mini-avatar">KE</span>
-                <div className="bubble">{message.content}</div>
+                <div className="bubble">
+                  {message.imageUrl ? (
+                    <img className="chat-image" src={message.imageUrl} alt="Offre importée" />
+                  ) : null}
+                  {message.content}
+                </div>
               </div>
             ),
           )}
@@ -252,6 +319,28 @@ export function AssistantChat() {
             ))}
           </div>
 
+          {pendingImage ? (
+            <div className="chat-attachment">
+              <img src={pendingImage.dataUrl} alt="Aperçu de l’image" />
+              <span>{pendingImage.name}</span>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setPendingImage(null)}
+                aria-label="Retirer l’image"
+              >
+                <X size={13} />
+              </button>
+            </div>
+          ) : null}
+
+          {imageError ? (
+            <span className="error-text">
+              <AlertCircle size={13} />
+              {imageError}
+            </span>
+          ) : null}
+
           <form
             className="composer"
             onSubmit={(event) => {
@@ -259,6 +348,27 @@ export function AssistantChat() {
               send(input);
             }}
           >
+            {apiEnabled ? (
+              <>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  hidden
+                  onChange={pickImage}
+                />
+                <button
+                  type="button"
+                  className="composer-attach"
+                  onClick={() => fileInputRef.current?.click()}
+                  aria-label="Joindre une image d’offre"
+                  title="Joindre une image d’offre"
+                  disabled={typing}
+                >
+                  <ImagePlus size={17} />
+                </button>
+              </>
+            ) : null}
             <textarea
               rows={1}
               value={input}
@@ -275,7 +385,7 @@ export function AssistantChat() {
             <button
               type="submit"
               className="send-btn"
-              disabled={!input.trim() || typing}
+              disabled={(!input.trim() && !pendingImage) || typing}
               aria-label="Envoyer le message"
             >
               <Send size={16} />
@@ -283,7 +393,7 @@ export function AssistantChat() {
           </form>
           <p className="small muted" style={{ fontSize: 10.5 }}>
             {apiEnabled
-              ? "Réponses générées par une IA à partir de votre profil et de vos candidatures. Vérifiez toujours le texte avant de l’envoyer."
+              ? "Réponses générées par une IA à partir de votre profil et de vos candidatures. Vous pouvez joindre une image d’offre. Vérifiez toujours le texte avant de l’envoyer."
               : "Les réponses sont générées par des règles simples, sans appel réseau. Vérifiez toujours le texte avant de l’envoyer."}
           </p>
         </div>
@@ -336,7 +446,8 @@ export function AssistantChat() {
           <h4>Comment obtenir un bon résultat</h4>
           <p className="tip">
             Nommez <b>l&apos;organisation</b> et le <b>type de dossier</b>. Pour une analyse, collez
-            le texte de l&apos;offre. Pour une lettre, ajoutez un exemple concret de projet.
+            le texte de l&apos;offre ou joignez une image. Pour une lettre, ajoutez un exemple concret
+            de projet.
           </p>
         </div>
       </aside>
