@@ -9,9 +9,9 @@ interface ActivityChartProps {
 }
 
 const SEGMENTS = [
-  { key: "emploi" as const, label: "Emploi", color: "#5b5bff" },
-  { key: "bourse" as const, label: "Bourse", color: "#8b4ff5" },
-  { key: "programme" as const, label: "Programme", color: "#c6f03c" },
+  { key: "emploi" as const, label: "Emploi", color: "#2f5bff" },
+  { key: "bourse" as const, label: "Bourse", color: "#6e8fff" },
+  { key: "programme" as const, label: "Programme", color: "#d4f53c" },
 ];
 
 export function ActivityChart({ points }: ActivityChartProps) {

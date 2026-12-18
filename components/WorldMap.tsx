@@ -121,13 +121,13 @@ export function WorldMap({ variant = "detail" }: { variant?: MapVariant }) {
             cx={dot.x}
             cy={dot.y}
             r={dotRadius}
-            fill="rgba(232, 244, 234, 0.25)"
+            fill="rgba(255, 255, 255, 0.25)"
           />
         ))}
         <path
           d={second}
           fill="none"
-          stroke="rgba(198, 240, 60, 0.42)"
+          stroke="rgba(212, 245, 60, 0.42)"
           strokeWidth={isSide ? 1.6 : 1.5}
           strokeLinecap="round"
           strokeDasharray="2 6"
@@ -135,14 +135,14 @@ export function WorldMap({ variant = "detail" }: { variant?: MapVariant }) {
         <path
           d={arc}
           fill="none"
-          stroke="rgba(198, 240, 60, 0.26)"
+          stroke="rgba(212, 245, 60, 0.26)"
           strokeWidth={isSide ? 8 : 9}
           strokeLinecap="round"
         />
         <path
           d={arc}
           fill="none"
-          stroke="#c6f03c"
+          stroke="#d4f53c"
           strokeWidth={isSide ? 2.4 : 2.2}
           strokeLinecap="round"
         />
@@ -150,12 +150,12 @@ export function WorldMap({ variant = "detail" }: { variant?: MapVariant }) {
           cx="118"
           cy="72"
           r={isSide ? 4.6 : 5}
-          fill="#1b2b23"
-          stroke="#c6f03c"
+          fill="#0b1a5c"
+          stroke="#d4f53c"
           strokeWidth="2.6"
         />
-        <circle cx="118" cy="72" r="1.6" fill="#c6f03c" />
-        <circle cx="300" cy="98" r={isSide ? 4.8 : 5.2} fill="#c6f03c" />
+        <circle cx="118" cy="72" r="1.6" fill="#d4f53c" />
+        <circle cx="300" cy="98" r={isSide ? 4.8 : 5.2} fill="#d4f53c" />
         {!isSide ? (
           <>
             <text x="118" y="91" textAnchor="middle" className="wm-label">
