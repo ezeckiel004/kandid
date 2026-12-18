@@ -1,25 +1,25 @@
 /* ------------------------------------------------------------------
    Redesign Kandid : pages d'authentification + tableau de bord
-   Même langage visuel que la landing (fond sombre quadrillé, lime,
-   bleu électrique, violet, cartes plates, titres forts).
+   Même langage visuel que la landing (fond Ink quadrillé, Navy en
+   profondeur, Royal en primaire, Lime en accent, blanc, cartes plates).
    ------------------------------------------------------------------ */
 
 .auth-shell,
 .app-shell {
-  --bg: #101210;
-  --bg-soft: #151814;
-  --panel: #181b17;
-  --panel-strong: #1f231e;
+  --bg: #0b0f14;
+  --bg-soft: #121823;
+  --panel: #121823;
+  --panel-strong: #18202e;
   --border: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.18);
-  --text: #f4f5ef;
-  --text-soft: #cfd4c7;
-  --muted: #a6ab9f;
-  --cyan: #c6f03c;
-  --emerald: #c6f03c;
-  --violet: #8b4ff5;
-  --amber: #f5a524;
-  --rose: #fb7185;
+  --text: #ffffff;
+  --text-soft: #d5dbe6;
+  --muted: #9aa4b5;
+  --cyan: #d4f53c;
+  --emerald: #d4f53c;
+  --violet: #2f5bff;
+  --amber: #d4f53c;
+  --rose: #e0455f;
   --shadow: none;
   --radius: 18px;
   --radius-sm: 12px;
@@ -35,18 +35,18 @@
   font-weight: 800;
   font-size: 22px;
   letter-spacing: -0.04em;
-  color: #c6f03c;
+  color: #d4f53c;
   line-height: 1;
 }
 
 .brand .brand-dot {
-  color: #f4f5ef;
+  color: #ffffff;
 }
 
 /* ------------------------------ Auth ------------------------------ */
 
 .auth-shell {
-  background-color: #101210;
+  background-color: #0b0f14;
   background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
@@ -55,7 +55,7 @@
 
 .auth-side {
   border-right: 1px solid rgba(255, 255, 255, 0.08);
-  background: #0d0f0d;
+  background: #080b10;
   padding: 44px;
 }
 
@@ -85,8 +85,8 @@
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: #c6f03c;
-  color: #0e1406;
+  background: #d4f53c;
+  color: #0b0f14;
   border: none;
 }
 
@@ -95,7 +95,7 @@
 }
 
 .auth-card {
-  background: #181b17;
+  background: #121823;
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 22px;
   padding: 34px;
@@ -125,7 +125,7 @@
 .auth-shell .input,
 .auth-shell .select,
 .auth-shell .textarea {
-  background: #101210;
+  background: #0b0f14;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
   color: var(--text);
@@ -139,14 +139,14 @@
 .auth-shell .input:focus,
 .auth-shell .select:focus,
 .auth-shell .textarea:focus {
-  border-color: #c6f03c;
-  box-shadow: 0 0 0 3px rgba(198, 240, 60, 0.14);
-  background: #101210;
+  border-color: #d4f53c;
+  box-shadow: 0 0 0 3px rgba(212, 245, 60, 0.14);
+  background: #0b0f14;
 }
 
 .auth-shell .input.invalid {
-  border-color: rgba(251, 113, 133, 0.7);
-  box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.12);
+  border-color: rgba(224, 69, 95, 0.7);
+  box-shadow: 0 0 0 3px rgba(224, 69, 95, 0.12);
 }
 
 .auth-shell .btn {
@@ -154,14 +154,14 @@
 }
 
 .auth-shell .btn-primary {
-  background: #c6f03c;
-  color: #0e1406;
+  background: #d4f53c;
+  color: #0b0f14;
   font-weight: 700;
   box-shadow: none;
 }
 
 .auth-shell .btn-primary:hover {
-  background: #d4f75a;
+  background: #e2fb6e;
   box-shadow: none;
 }
 
@@ -177,34 +177,34 @@
 }
 
 .auth-shell .demo-note {
-  background: rgba(139, 79, 245, 0.14);
-  border: 1px solid rgba(139, 79, 245, 0.42);
-  color: #d9c9ff;
+  background: rgba(11, 26, 92, 0.14);
+  border: 1px solid rgba(11, 26, 92, 0.42);
+  color: #c9d5ff;
   border-radius: 12px;
 }
 
 .auth-shell .checkbox input:checked {
-  background: #c6f03c;
+  background: #d4f53c;
   border-color: transparent;
 }
 
 .auth-shell .checkbox input:checked::after {
-  border-color: #0e1406;
+  border-color: #0b0f14;
 }
 
 .auth-shell .auth-alt a {
-  color: #c6f03c;
+  color: #d4f53c;
   font-weight: 600;
 }
 
 .auth-shell .toggle-pass:hover {
-  color: #c6f03c;
+  color: #d4f53c;
 }
 
 /* --------------------------- Dashboard ---------------------------- */
 
 .app-shell {
-  background-color: #101210;
+  background-color: #0b0f14;
   background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
@@ -212,7 +212,7 @@
 }
 
 .app-shell .sidebar {
-  background: #0d0f0d;
+  background: #080b10;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -221,7 +221,7 @@
 }
 
 .app-shell .side-label {
-  color: #7f8578;
+  color: #7d879a;
   letter-spacing: 0.14em;
   font-size: 11px;
   text-transform: uppercase;
@@ -230,7 +230,7 @@
 
 .app-shell .side-link {
   border-radius: 12px;
-  color: #cfd4c7;
+  color: #d5dbe6;
   padding: 11px 13px;
   font-weight: 500;
 }
@@ -241,8 +241,8 @@
 }
 
 .app-shell .side-link.active {
-  background: #c6f03c;
-  color: #0e1406;
+  background: #d4f53c;
+  color: #0b0f14;
   font-weight: 700;
 }
 
@@ -251,7 +251,7 @@
 }
 
 .app-shell .side-link.active svg {
-  color: #0e1406;
+  color: #0b0f14;
 }
 
 .app-shell .side-link .count {
@@ -261,12 +261,12 @@
 }
 
 .app-shell .side-link.active .count {
-  background: rgba(14, 20, 6, 0.16);
-  color: #0e1406;
+  background: rgba(11, 15, 20, 0.16);
+  color: #0b0f14;
 }
 
 .app-shell .side-card {
-  background: #8b4ff5;
+  background: linear-gradient(160deg, #2f5bff 0%, #0b1a5c 75%);
   border: none;
   border-radius: 18px;
   color: #fff;
@@ -291,8 +291,8 @@
 }
 
 .app-shell .avatar {
-  background: #c6f03c;
-  color: #0e1406;
+  background: #d4f53c;
+  color: #0b0f14;
   font-weight: 800;
 }
 
@@ -301,7 +301,7 @@
 }
 
 .app-shell .topbar {
-  background: rgba(16, 18, 16, 0.9);
+  background: rgba(11, 15, 20, 0.9);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -319,31 +319,31 @@
 
 .app-shell .icon-btn {
   border-radius: 999px;
-  background: #181b17;
+  background: #121823;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #cfd4c7;
+  color: #d5dbe6;
 }
 
 .app-shell .icon-btn:hover {
-  background: #1f231e;
+  background: #18202e;
   color: #fff;
   border-color: rgba(255, 255, 255, 0.2);
 }
 
 .app-shell .profile-select .select-trigger {
-  background: #181b17;
+  background: #121823;
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .app-shell .profile-menu {
-  background: #181b17;
+  background: #121823;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px;
 }
 
 .app-shell .profile-menu button.selected {
-  background: rgba(198, 240, 60, 0.12);
-  color: #c6f03c;
+  background: rgba(212, 245, 60, 0.12);
+  color: #d4f53c;
 }
 
 .app-shell .content {
@@ -362,7 +362,7 @@
 }
 
 .app-shell .glass {
-  background: #181b17;
+  background: #121823;
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: none;
   backdrop-filter: none;
@@ -401,25 +401,25 @@
 }
 
 .app-shell .stat-card:nth-child(1) {
-  background: #2b2bf2;
+  background: #2f5bff;
   border-color: transparent;
 }
 
 .app-shell .stat-card:nth-child(2) {
-  background: #b9e0c4;
+  background: #ffffff;
   border-color: transparent;
-  color: #14231a;
+  color: #0b0f14;
 }
 
 .app-shell .stat-card:nth-child(3) {
-  background: #8b4ff5;
+  background: #0b1a5c;
   border-color: transparent;
 }
 
 .app-shell .stat-card:nth-child(5) {
-  background: #c6f03c;
+  background: #d4f53c;
   border-color: transparent;
-  color: #14231a;
+  color: #0b0f14;
 }
 
 .app-shell .stat-card .stat-label,
@@ -442,12 +442,12 @@
 
 .app-shell .stat-card:nth-child(2) .stat-ico,
 .app-shell .stat-card:nth-child(5) .stat-ico {
-  background: rgba(14, 20, 6, 0.12);
+  background: rgba(11, 15, 20, 0.12);
 }
 
 .app-shell .stat-card:nth-child(2) .trend,
 .app-shell .stat-card:nth-child(5) .trend {
-  background: rgba(14, 20, 6, 0.12);
+  background: rgba(11, 15, 20, 0.12);
 }
 
 .app-shell .stat-value {
@@ -461,14 +461,14 @@
 }
 
 .app-shell .btn-primary {
-  background: #c6f03c;
-  color: #0e1406;
+  background: #d4f53c;
+  color: #0b0f14;
   font-weight: 700;
   box-shadow: none;
 }
 
 .app-shell .btn-primary:hover {
-  background: #d4f75a;
+  background: #e2fb6e;
   box-shadow: none;
 }
 
@@ -484,16 +484,16 @@
 }
 
 .app-shell .btn-danger {
-  color: #ffb3bd;
-  border-color: rgba(251, 113, 133, 0.4);
-  background: rgba(251, 113, 133, 0.1);
+  color: #ffb3c0;
+  border-color: rgba(224, 69, 95, 0.4);
+  background: rgba(224, 69, 95, 0.1);
 }
 
 /* Champs */
 .app-shell .input,
 .app-shell .select,
 .app-shell .textarea {
-  background: #101210;
+  background: #0b0f14;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
   color: var(--text);
@@ -502,19 +502,19 @@
 .app-shell .input:focus,
 .app-shell .select:focus,
 .app-shell .textarea:focus {
-  border-color: #c6f03c;
-  box-shadow: 0 0 0 3px rgba(198, 240, 60, 0.14);
-  background: #101210;
+  border-color: #d4f53c;
+  box-shadow: 0 0 0 3px rgba(212, 245, 60, 0.14);
+  background: #0b0f14;
 }
 
 .app-shell .search {
-  background: #101210;
+  background: #0b0f14;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 999px;
 }
 
 .app-shell .segmented {
-  background: #101210;
+  background: #0b0f14;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 999px;
   padding: 3px;
@@ -526,22 +526,22 @@
 }
 
 .app-shell .segmented button.active {
-  background: #c6f03c;
-  color: #0e1406;
+  background: #d4f53c;
+  color: #0b0f14;
   font-weight: 700;
 }
 
 .app-shell .chip {
-  background: #181b17;
+  background: #121823;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 999px;
   color: var(--text-soft);
 }
 
 .app-shell .chip.active {
-  background: #c6f03c;
-  color: #0e1406;
-  border-color: #c6f03c;
+  background: #d4f53c;
+  color: #0b0f14;
+  border-color: #d4f53c;
 }
 
 /* Badges */
@@ -552,57 +552,57 @@
 }
 
 .app-shell .badge.status-brouillon {
-  color: #cfd4c7;
+  color: #d5dbe6;
   background: rgba(255, 255, 255, 0.07);
   border-color: rgba(255, 255, 255, 0.14);
 }
 
 .app-shell .badge.status-envoyee {
-  color: #b9c0ff;
-  background: rgba(43, 43, 242, 0.28);
-  border-color: rgba(120, 120, 255, 0.45);
+  color: #c4d1ff;
+  background: rgba(47, 91, 255, 0.28);
+  border-color: rgba(110, 143, 255, 0.45);
 }
 
 .app-shell .badge.status-relancee {
-  color: #ffd28a;
-  background: rgba(245, 165, 36, 0.16);
-  border-color: rgba(245, 165, 36, 0.4);
+  color: #d4f53c;
+  background: rgba(212, 245, 60, 0.16);
+  border-color: rgba(212, 245, 60, 0.4);
 }
 
 .app-shell .badge.status-entretien {
-  color: #d9c9ff;
-  background: rgba(139, 79, 245, 0.24);
-  border-color: rgba(139, 79, 245, 0.5);
+  color: #c9d5ff;
+  background: rgba(11, 26, 92, 0.75);
+  border-color: rgba(110, 143, 255, 0.5);
 }
 
 .app-shell .badge.status-offre {
-  color: #0e1406;
-  background: #c6f03c;
-  border-color: #c6f03c;
+  color: #0b0f14;
+  background: #d4f53c;
+  border-color: #d4f53c;
 }
 
 .app-shell .badge.status-refus {
-  color: #ffb3bd;
-  background: rgba(251, 113, 133, 0.16);
-  border-color: rgba(251, 113, 133, 0.4);
+  color: #ffb3c0;
+  background: rgba(224, 69, 95, 0.16);
+  border-color: rgba(224, 69, 95, 0.4);
 }
 
 .app-shell .badge.type-emploi {
-  color: #b9c0ff;
-  background: rgba(43, 43, 242, 0.24);
-  border-color: rgba(120, 120, 255, 0.4);
+  color: #c4d1ff;
+  background: rgba(47, 91, 255, 0.24);
+  border-color: rgba(110, 143, 255, 0.4);
 }
 
 .app-shell .badge.type-bourse {
-  color: #d9c9ff;
-  background: rgba(139, 79, 245, 0.22);
-  border-color: rgba(139, 79, 245, 0.45);
+  color: #d4f53c;
+  background: rgba(212, 245, 60, 0.1);
+  border-color: rgba(212, 245, 60, 0.4);
 }
 
 .app-shell .badge.type-programme {
-  color: #c6f03c;
-  background: rgba(198, 240, 60, 0.12);
-  border-color: rgba(198, 240, 60, 0.35);
+  color: #c9d5ff;
+  background: rgba(11, 26, 92, 0.6);
+  border-color: rgba(110, 143, 255, 0.4);
 }
 
 /* Listes, tableaux, kanban */
@@ -611,14 +611,14 @@
 }
 
 .app-shell .mini-item .when {
-  background: #101210;
+  background: #0b0f14;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
 }
 
 .app-shell .mini-item .when.urgent {
-  background: rgba(245, 165, 36, 0.14);
-  border-color: rgba(245, 165, 36, 0.4);
+  background: rgba(212, 245, 60, 0.14);
+  border-color: rgba(212, 245, 60, 0.4);
 }
 
 .app-shell .mini-item .days {
@@ -626,11 +626,11 @@
 }
 
 .app-shell .mini-item .days.urgent {
-  color: #ffd28a;
+  color: #d4f53c;
 }
 
 .app-shell .table-card {
-  background: #181b17;
+  background: #121823;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 18px;
 }
@@ -651,34 +651,34 @@
 }
 
 .app-shell .kanban-col {
-  background: #141714;
+  background: #0e1422;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
 }
 
 .app-shell .kanban-card {
-  background: #1c201b;
+  background: #18202e;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
 }
 
 .app-shell .kanban-card:hover {
-  border-color: rgba(198, 240, 60, 0.5);
+  border-color: rgba(212, 245, 60, 0.5);
 }
 
 .app-shell .org-logo {
-  background: #2b2bf2;
+  background: #2f5bff;
   color: #fff;
 }
 
 .app-shell .org-logo.violet {
-  background: #8b4ff5;
+  background: #0b1a5c;
   color: #fff;
 }
 
 .app-shell .org-logo.emerald {
-  background: #c6f03c;
-  color: #0e1406;
+  background: #d4f53c;
+  color: #0b0f14;
 }
 
 .app-shell .progress-line {
@@ -686,73 +686,85 @@
 }
 
 .app-shell .progress-line i {
-  background: #c6f03c;
+  background: #d4f53c;
 }
 
 .app-shell .bar-seg.emploi {
-  background: linear-gradient(180deg, #7a7aff, #3d3df0);
+  background: #2f5bff;
 }
 
 .app-shell .bar-seg.bourse {
-  background: linear-gradient(180deg, #a97bff, #7a36ef);
+  background: #0b1a5c;
 }
 
 .app-shell .bar-seg.programme {
-  background: linear-gradient(180deg, #d6fa64, #a8d92a);
+  background: #d4f53c;
+}
+
+.app-shell .bar-seg.emploi {
+  background: linear-gradient(180deg, #4d74ff, #1f43d8);
+}
+
+.app-shell .bar-seg.bourse {
+  background: linear-gradient(180deg, #2f5bff, #0b1a5c);
+}
+
+.app-shell .bar-seg.programme {
+  background: linear-gradient(180deg, #e2fb6e, #b6d628);
 }
 
 /* Tiroir, modale, notifications */
 .app-shell .drawer {
-  background: #151814;
+  background: #101725;
   border-left: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .app-shell .modal {
-  background: #181b17;
+  background: #121823;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 20px;
 }
 
 .app-shell .overlay {
-  background: rgba(5, 6, 5, 0.72);
+  background: rgba(4, 6, 10, 0.72);
 }
 
 .app-shell .saved-toast {
-  background: #c6f03c;
-  color: #0e1406;
+  background: #d4f53c;
+  color: #0b0f14;
   font-weight: 700;
   border-radius: 999px;
 }
 
 /* Assistant */
 .app-shell .chat-card {
-  background: #181b17;
+  background: #121823;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
 }
 
 .app-shell .ai-avatar {
-  background: #c6f03c;
-  color: #0e1406;
+  background: #d4f53c;
+  color: #0b0f14;
   border: none;
   border-radius: 10px;
 }
 
 .app-shell .msg.assistant .bubble {
-  background: #22261f;
+  background: #18202e;
   border: 1px solid rgba(255, 255, 255, 0.07);
-  color: #dde1d5;
+  color: #e3e8f0;
 }
 
 .app-shell .msg.user .bubble {
-  background: #2b2bf2;
+  background: #2f5bff;
   border: 1px solid transparent;
   color: #fff;
 }
 
 .app-shell .msg .mini-avatar {
-  background: #c6f03c;
-  color: #0e1406;
+  background: #d4f53c;
+  color: #0b0f14;
 }
 
 .app-shell .msg.user .mini-avatar {
@@ -763,7 +775,7 @@
 
 .app-shell .prompt-btn,
 .app-shell .suggestion {
-  background: #181b17;
+  background: #121823;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
   color: var(--text-soft);
@@ -771,45 +783,45 @@
 
 .app-shell .prompt-btn:hover,
 .app-shell .suggestion:hover {
-  border-color: #c6f03c;
-  background: rgba(198, 240, 60, 0.08);
+  border-color: #d4f53c;
+  background: rgba(212, 245, 60, 0.08);
   color: #fff;
 }
 
 .app-shell .prompt-btn svg {
-  color: #c6f03c;
+  color: #d4f53c;
 }
 
 .app-shell .composer {
-  background: #101210;
+  background: #0b0f14;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
 }
 
 .app-shell .composer:focus-within {
-  border-color: #c6f03c;
-  box-shadow: 0 0 0 3px rgba(198, 240, 60, 0.14);
+  border-color: #d4f53c;
+  box-shadow: 0 0 0 3px rgba(212, 245, 60, 0.14);
 }
 
 .app-shell .send-btn {
-  background: #c6f03c;
-  color: #0e1406;
+  background: #d4f53c;
+  color: #0b0f14;
   border-radius: 12px;
 }
 
 .app-shell .send-btn:hover {
-  background: #d4f75a;
+  background: #e2fb6e;
 }
 
 .app-shell .aside-card {
-  background: #181b17;
+  background: #121823;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 18px;
 }
 
 /* Paramètres */
 .app-shell .settings-card {
-  background: #181b17;
+  background: #121823;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 18px;
 }
@@ -824,18 +836,18 @@
 }
 
 .app-shell .theme-opt {
-  background: #101210;
+  background: #0b0f14;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 14px;
 }
 
 .app-shell .theme-opt.active {
-  border-color: #c6f03c;
-  box-shadow: 0 0 0 2px rgba(198, 240, 60, 0.25);
+  border-color: #d4f53c;
+  box-shadow: 0 0 0 2px rgba(212, 245, 60, 0.25);
 }
 
 .app-shell .danger-zone {
-  border-color: rgba(251, 113, 133, 0.3);
+  border-color: rgba(224, 69, 95, 0.3);
 }
 
 @media (max-width: 720px) {
