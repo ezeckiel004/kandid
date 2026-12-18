@@ -1,0 +1,63 @@
+/* ------------------------------------------------------------------
+   Kandid — Vérification email (code à 6 chiffres)
+   ------------------------------------------------------------------ */
+
+.ka-form .code-input {
+  padding-left: 14px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ka-form .code-input::placeholder {
+  letter-spacing: 0.4em;
+}
+
+.ka-form .link-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--kl-royal);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.ka-form .link-btn:disabled {
+  color: var(--kl-muted);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.ka-form .link-btn:hover:not(:disabled) {
+  color: var(--kl-ink);
+}
+
+.ka-form .code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--kl-muted);
+}
+
+.ka-form .code-sent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(212, 245, 60, 0.22);
+  border: 1px solid rgba(11, 15, 20, 0.12);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--kl-ink);
+}
