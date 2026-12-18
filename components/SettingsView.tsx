@@ -42,6 +42,12 @@ export function SettingsView() {
       email: draft.email.trim(),
       city: draft.city.trim(),
       targetRole: draft.targetRole.trim(),
+      headline: draft.headline.trim(),
+      phone: draft.phone.trim(),
+      skills: draft.skills.trim(),
+      experience: draft.experience.trim(),
+      education: draft.education.trim(),
+      languages: draft.languages.trim(),
     });
     setSaved(true);
   };
@@ -146,6 +152,71 @@ export function SettingsView() {
                   className="input"
                   value={draft.headline}
                   onChange={(event) => setDraft({ ...draft, headline: event.target.value })}
+                />
+              </div>
+
+              <div className="cv-edit-head">
+                <strong>Informations issues du CV</strong>
+                <span>Corrigez ici les informations lues par l&apos;assistant.</span>
+              </div>
+
+              <div className="form-grid-2">
+                <div className="field">
+                  <label htmlFor="phone">Téléphone</label>
+                  <input
+                    id="phone"
+                    type="tel"
+                    className="input"
+                    maxLength={40}
+                    value={draft.phone}
+                    onChange={(event) => setDraft({ ...draft, phone: event.target.value })}
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="languages">Langues</label>
+                  <input
+                    id="languages"
+                    className="input"
+                    maxLength={300}
+                    value={draft.languages}
+                    onChange={(event) => setDraft({ ...draft, languages: event.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className="field">
+                <label htmlFor="skills">Compétences</label>
+                <textarea
+                  id="skills"
+                  className="textarea"
+                  rows={3}
+                  maxLength={2000}
+                  value={draft.skills}
+                  onChange={(event) => setDraft({ ...draft, skills: event.target.value })}
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="experience">Expériences</label>
+                <textarea
+                  id="experience"
+                  className="textarea"
+                  rows={6}
+                  maxLength={6000}
+                  value={draft.experience}
+                  onChange={(event) => setDraft({ ...draft, experience: event.target.value })}
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="education">Formation</label>
+                <textarea
+                  id="education"
+                  className="textarea"
+                  rows={4}
+                  maxLength={3000}
+                  value={draft.education}
+                  onChange={(event) => setDraft({ ...draft, education: event.target.value })}
                 />
               </div>
 
