@@ -10,6 +10,7 @@ import "./redesign.css";
 import "./landing-motion.css";
 import "./auth-editorial.css";
 import "./kandid-board.css";
+import "./kandid-pages.css";
 
 export const metadata: Metadata = {
   title: "Kandid — Suivi de candidatures et de bourses",
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#05060a",
+  themeColor: "#0b0f14",
   width: "device-width",
   initialScale: 1,
 };
