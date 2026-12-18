@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { AlertCircle, X } from "lucide-react";
+import { AlertCircle, Sparkles, X } from "lucide-react";
+import { ApiError, api, apiEnabled } from "@/lib/api";
 import type { Application, ApplicationStatus, ApplicationType } from "@/lib/types";
 import { STATUS_LABELS, STATUS_ORDER, TYPE_LABELS } from "@/lib/types";
 
@@ -10,7 +11,7 @@ export type ApplicationDraft = Omit<Application, "id">;
 interface ApplicationFormProps {
   initial?: Application | null;
   onClose: () => void;
-  onSubmit: (draft: ApplicationDraft) => void;
+  onSubmit: (draft: ApplicationDraft) => void | Promise<void>;
 }
 
 const EMPTY: ApplicationDraft = {
@@ -42,13 +43,51 @@ export function ApplicationForm({ initial, onClose, onSubmit }: ApplicationFormP
       : EMPTY,
   );
   const [errors, setErrors] = useState<{ organisation?: string; role?: string }>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [offerText, setOfferText] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importInfo, setImportInfo] = useState<string | null>(null);
+
+  const importOffer = async () => {
+    setImportError(null);
+    setImportInfo(null);
+    if (offerText.trim().length < 20) {
+      setImportError("Collez le texte complet de l'offre (20 caractères minimum).");
+      return;
+    }
+    setImporting(true);
+    try {
+      const offer = await api.extractOffer({ text: offerText.trim() });
+      setDraft((current) => ({
+        ...current,
+        organisation: offer.organisation || current.organisation,
+        role: offer.role || current.role,
+        type: offer.type,
+        location: offer.location || current.location,
+        deadline: offer.deadline ?? current.deadline,
+      }));
+      setErrors({});
+      setImportOpen(false);
+      setImportInfo("Champs préremplis par l'IA. Vérifiez et corrigez avant d'enregistrer.");
+    } catch (error) {
+      setImportError(
+        error instanceof ApiError ? error.message : "Lecture de l'offre impossible. Réessayez.",
+      );
+    } finally {
+      setImporting(false);
+    }
+  };
 
   const update = <K extends keyof ApplicationDraft>(key: K, value: ApplicationDraft[K]) => {
     setDraft((current) => ({ ...current, [key]: value }));
   };
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setSubmitError(null);
     const nextErrors: { organisation?: string; role?: string } = {};
     if (draft.organisation.trim().length < 2) {
       nextErrors.organisation = "Indiquez l'entreprise ou le programme.";
@@ -59,12 +98,21 @@ export function ApplicationForm({ initial, onClose, onSubmit }: ApplicationFormP
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    onSubmit({
-      ...draft,
-      organisation: draft.organisation.trim(),
-      role: draft.role.trim(),
-      location: draft.location.trim(),
-    });
+    setPending(true);
+    try {
+      await onSubmit({
+        ...draft,
+        organisation: draft.organisation.trim(),
+        role: draft.role.trim(),
+        location: draft.location.trim(),
+      });
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error ? error.message : "L'enregistrement a échoué. Réessayez.",
+      );
+    } finally {
+      setPending(false);
+    }
   };
 
   return (
@@ -88,6 +136,70 @@ export function ApplicationForm({ initial, onClose, onSubmit }: ApplicationFormP
           </div>
 
           <div className="drawer-body">
+            {apiEnabled ? (
+              <div className="offer-import">
+                <div className="offer-import-head">
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => {
+                      setImportOpen((value) => !value);
+                      setImportError(null);
+                    }}
+                    aria-expanded={importOpen}
+                  >
+                    <Sparkles size={14} />
+                    Importer une offre
+                  </button>
+                  {importInfo ? <span className="offer-import-info">{importInfo}</span> : null}
+                </div>
+
+                {importOpen ? (
+                  <div className="offer-import-panel">
+                    <label htmlFor="offer-text">Texte de l&apos;offre</label>
+                    <textarea
+                      id="offer-text"
+                      className="textarea"
+                      rows={5}
+                      placeholder="Collez ici le texte de l'offre (emploi, bourse ou programme)…"
+                      value={offerText}
+                      onChange={(event) => setOfferText(event.target.value)}
+                    />
+                    {importError ? (
+                      <span className="error-text">
+                        <AlertCircle size={13} />
+                        {importError}
+                      </span>
+                    ) : null}
+                    <div className="offer-import-actions">
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        onClick={() => setImportOpen(false)}
+                        disabled={importing}
+                      >
+                        Fermer
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={importOffer}
+                        disabled={importing || offerText.trim().length < 20}
+                      >
+                        {importing ? "Lecture…" : "Préremplir avec l'IA"}
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+
+            {submitError ? (
+              <div className="error-text" role="alert" style={{ marginBottom: 12 }}>
+                <AlertCircle size={13} />
+                {submitError}
+              </div>
+            ) : null}
             <div className="field">
               <label htmlFor="organisation">Entreprise ou programme</label>
               <input
@@ -221,8 +333,12 @@ export function ApplicationForm({ initial, onClose, onSubmit }: ApplicationFormP
             <button type="button" className="btn btn-ghost" onClick={onClose}>
               Annuler
             </button>
-            <button type="submit" className="btn btn-primary">
-              {initial ? "Enregistrer" : "Ajouter la candidature"}
+            <button type="submit" className="btn btn-primary" disabled={pending}>
+              {pending
+                ? "Enregistrement…"
+                : initial
+                  ? "Enregistrer"
+                  : "Ajouter la candidature"}
             </button>
           </div>
         </form>
