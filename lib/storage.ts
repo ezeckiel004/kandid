@@ -42,6 +42,17 @@ function write<T>(key: string, value: T): void {
 }
 
 export const storage = {
+  /** Efface les anciennes données de démonstration stockées dans le navigateur. */
+  purgeLegacyDemo: (): void => {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.removeItem(KEYS.applications);
+      window.localStorage.removeItem(KEYS.profile);
+    } catch {
+      // Stockage indisponible : on ignore.
+    }
+  },
+
   loadApplications: (): Application[] => read(KEYS.applications, DEMO_APPLICATIONS),
   saveApplications: (applications: Application[]): void =>
     write(KEYS.applications, applications),

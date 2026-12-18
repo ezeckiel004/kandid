@@ -111,8 +111,8 @@ export function AuthFrame({
 
         <footer className="ka-foot">
           <span>© 2026 Kandid</span>
-          <span>Démonstration locale — aucune donnée ne quitte votre navigateur.</span>
-          <span>Cotonou, Bénin · 2026</span>
+          <span>Vos données restent dans votre espace Kandid.</span>
+          <span>En ligne · 2026</span>
         </footer>
       </div>
     </div>
