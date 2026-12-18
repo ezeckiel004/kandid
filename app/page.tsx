@@ -275,7 +275,7 @@ export default function HomePage() {
                     </span>
                     <span>
                       <b>Relance · J+14</b>
-                      <small>Vibecro · React Native</small>
+                      <small>Startup Exemple · React Native</small>
                     </span>
                   </div>
                 </div>
@@ -550,7 +550,7 @@ export default function HomePage() {
               <a href="#assistant">Assistant</a>
               <a href="#faq">FAQ</a>
             </nav>
-            <span>Cotonou, Bénin · 2026</span>
+            <span>En ligne · 2026</span>
           </footer>
         </div>
       </div>
