@@ -97,6 +97,12 @@ function ProfileMenu({ align }: { align: "rail" | "top" }) {
         title={profile.name}
       >
         <span className="kb-ava">{initials(profile.name)}</span>
+        {align === "rail" ? (
+          <span className="kb-ava-meta">
+            <strong>{profile.name}</strong>
+            <small>{profile.targetRole || profile.email}</small>
+          </span>
+        ) : null}
       </button>
 
       {open ? (
@@ -306,7 +312,7 @@ function Shell({ children }: { children: ReactNode }) {
             </button>
             <Link href="/dashboard/candidatures" className="kb-new">
               <Plus size={15} aria-hidden="true" />
-              <span>Nouvelle candidature</span>
+              <span>Ajouter</span>
             </Link>
             <span className="kb-mobile-profile">
               <ProfileMenu align="top" />
@@ -317,8 +323,10 @@ function Shell({ children }: { children: ReactNode }) {
         <div className="kb-body">
           <aside className="kb-rail" aria-label="Barre latérale">
             <Link href="/dashboard" className="kb-logo" aria-label="Kandid — Tableau de bord">
-              K<span>.</span>
+              Kandid<span>.</span>
             </Link>
+
+            <span className="kb-rail-cap">Navigation</span>
 
             <nav className="kb-rail-nav" aria-label="Sections">
               {RAIL.map((item) => {
@@ -337,7 +345,8 @@ function Shell({ children }: { children: ReactNode }) {
                     aria-current={active ? "page" : undefined}
                     title={item.label}
                   >
-                    <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
+                    <Icon size={18} strokeWidth={1.9} aria-hidden="true" />
+                    <span className="kb-rail-label">{item.label}</span>
                     {item.href === "/dashboard/relances" && overdueFollowCount > 0 ? (
                       <span className="kb-rail-count" aria-hidden="true">
                         {overdueFollowCount}
@@ -347,6 +356,15 @@ function Shell({ children }: { children: ReactNode }) {
                 );
               })}
             </nav>
+
+            <div className="kb-rail-promo">
+              <span className="kb-rail-promo-ico" aria-hidden="true">
+                <Sparkles size={16} />
+              </span>
+              <strong>Assistant IA</strong>
+              <p>Lettres de motivation et entretiens prêts en quelques secondes.</p>
+              <Link href="/dashboard/assistant">Essayer l&apos;assistant</Link>
+            </div>
 
             <div className="kb-rail-profile">
               <ProfileMenu align="rail" />
