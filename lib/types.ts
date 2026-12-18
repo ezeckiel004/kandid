@@ -40,6 +40,7 @@ export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   createdAt: number;
+  imageUrl?: string;
 }
 
 export const STATUS_LABELS: Record<ApplicationStatus, string> = {

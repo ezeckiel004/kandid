@@ -112,8 +112,21 @@ export const api = {
   assistantChat: (input: {
     message: string;
     history?: Array<{ role: "user" | "assistant"; content: string }>;
+    image?: { mimeType: "image/jpeg" | "image/png" | "image/webp"; data: string };
   }) =>
-    request<{ reply: string }>("/assistant/chat", {
+    request<{ reply: string; imageUrl?: string }>("/assistant/chat", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  extractOffer: (input: { text: string }) =>
+    request<{
+      organisation: string;
+      role: string;
+      type: "emploi" | "bourse" | "programme";
+      location: string;
+      deadline: string | null;
+    }>("/assistant/extract-offer", {
       method: "POST",
       body: JSON.stringify(input),
     }),

@@ -78,7 +78,13 @@ export const storage = {
   },
   saveChat: (messages: ChatMessage[]): void => {
     dropLegacyChat();
-    write(KEYS.chat, messages);
+    // Ne jamais stocker d'aperçu base64 (data:) dans le navigateur.
+    const safe = messages.map((message) =>
+      message.imageUrl && message.imageUrl.startsWith("data:")
+        ? { ...message, imageUrl: undefined }
+        : message,
+    );
+    write(KEYS.chat, safe);
   },
   clearChat: (): void => {
     if (typeof window !== "undefined") {
