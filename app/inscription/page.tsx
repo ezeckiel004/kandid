@@ -2,14 +2,59 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
-import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  FileText,
+  Lock,
+  Mail,
+  Upload,
+  User,
+  X,
+} from "lucide-react";
 import { AuthFrame } from "@/components/AuthFrame";
 import { ApiError, api, apiEnabled, setApiToken } from "@/lib/api";
 import { storage } from "@/lib/storage";
+import type { Profile } from "@/lib/types";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CODE_PATTERN = /^\d{6}$/;
+const CV_MIME_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+const MAX_CV_BYTES = 5 * 1024 * 1024;
+
+type CvMimeType = "application/pdf" | "image/jpeg" | "image/png" | "image/webp";
+
+function cvMimeType(file: File): CvMimeType | null {
+  if (CV_MIME_TYPES.includes(file.type)) return file.type as CvMimeType;
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".pdf")) return "application/pdf";
+  if (name.endsWith(".jpg") || name.endsWith(".jpeg")) return "image/jpeg";
+  if (name.endsWith(".png")) return "image/png";
+  if (name.endsWith(".webp")) return "image/webp";
+  return null;
+}
+
+function readFileBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const value = String(reader.result ?? "");
+      const comma = value.indexOf(",");
+      resolve(comma >= 0 ? value.slice(comma + 1) : "");
+    };
+    reader.onerror = () => reject(new Error("Lecture du fichier impossible."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function fileSizeLabel(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} Ko`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} Mo`;
+}
 
 interface Errors {
   name?: string;
@@ -19,7 +64,7 @@ interface Errors {
 
 export default function InscriptionPage() {
   const router = useRouter();
-  const [step, setStep] = useState<"form" | "code">("form");
+  const [step, setStep] = useState<"form" | "code" | "cv">("form");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,6 +76,11 @@ export default function InscriptionPage() {
   const [info, setInfo] = useState<string | null>(null);
   const [resendIn, setResendIn] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [cvFile, setCvFile] = useState<File | null>(null);
+  const [cvError, setCvError] = useState<string | null>(null);
+  const [cvLoading, setCvLoading] = useState(false);
+  const [cvProfile, setCvProfile] = useState<Profile | null>(null);
+  const cvInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -86,14 +136,12 @@ export default function InscriptionPage() {
       return;
     }
 
-    setLoading(true);
     const profile = storage.loadProfile();
     storage.saveProfile({ ...profile, name: name.trim(), email: email.trim() });
-    storage.signIn();
-
-    window.setTimeout(() => {
-      router.push("/dashboard");
-    }, 420);
+    setCvFile(null);
+    setCvError(null);
+    setCvProfile(null);
+    setStep("cv");
   };
 
   const verify = async (event: FormEvent<HTMLFormElement>) => {
@@ -113,12 +161,16 @@ export default function InscriptionPage() {
       storage.signIn();
       const profile = storage.loadProfile();
       storage.saveProfile({ ...profile, name: data.user.name, email: data.user.email });
-      router.push("/dashboard");
+      setCvFile(null);
+      setCvError(null);
+      setCvProfile(null);
+      setStep("cv");
     } catch (error) {
-      setLoading(false);
       setCodeError(
         error instanceof ApiError ? error.message : "Vérification impossible. Réessayez.",
       );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -151,6 +203,86 @@ export default function InscriptionPage() {
     setCodeError(null);
     setInfo(null);
   };
+
+  const pickCv = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setCvError(null);
+    setCvProfile(null);
+
+    if (!cvMimeType(file)) {
+      setCvError("Format accepté : PDF, JPG, PNG ou WebP.");
+      return;
+    }
+    if (file.size > MAX_CV_BYTES) {
+      setCvError("Le CV dépasse 5 Mo. Choisissez un fichier plus léger.");
+      return;
+    }
+    setCvFile(file);
+  };
+
+  const analyzeCv = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!cvFile || cvLoading) return;
+    setCvError(null);
+
+    if (!apiEnabled) {
+      const profile = storage.loadProfile();
+      storage.saveProfile({
+        ...profile,
+        name: name.trim() || profile.name,
+        email: email.trim() || profile.email,
+      });
+      storage.signIn();
+      setCvLoading(true);
+      window.setTimeout(() => router.push("/dashboard"), 380);
+      return;
+    }
+
+    const mimeType = cvMimeType(cvFile);
+    if (!mimeType) {
+      setCvError("Format accepté : PDF, JPG, PNG ou WebP.");
+      return;
+    }
+
+    setCvLoading(true);
+    try {
+      const data = await readFileBase64(cvFile);
+      if (!data) {
+        throw new Error("Lecture du CV impossible.");
+      }
+      const result = await api.extractCv({ fileName: cvFile.name, mimeType, data });
+      const current = storage.loadProfile();
+      const profile: Profile = {
+        ...result.profile,
+        name: result.profile.name || name.trim() || current.name,
+        email: result.profile.email || email.trim() || current.email,
+      };
+      storage.saveProfile(profile);
+      setCvProfile(profile);
+    } catch (error) {
+      setCvError(
+        error instanceof ApiError
+          ? error.message
+          : "Analyse du CV impossible. Vérifiez votre connexion et réessayez.",
+      );
+    } finally {
+      setCvLoading(false);
+    }
+  };
+
+  const previewLines = cvProfile
+    ? [
+        { label: "Poste ciblé", value: cvProfile.targetRole },
+        { label: "Ville", value: cvProfile.city },
+        { label: "Téléphone", value: cvProfile.phone },
+        { label: "Compétences", value: cvProfile.skills },
+        { label: "Expériences", value: cvProfile.experience },
+        { label: "Formation", value: cvProfile.education },
+        { label: "Langues", value: cvProfile.languages },
+      ].filter((item) => item.value.trim().length > 0)
+    : [];
 
   return (
     <AuthFrame
@@ -265,12 +397,12 @@ export default function InscriptionPage() {
             <div className="demo-note">
               <AlertCircle size={14} style={{ flex: "none", marginTop: 2 }} />
               {apiEnabled
-                ? "Un code de vérification à 6 chiffres sera envoyé à votre adresse email. Le compte est créé après validation du code."
+                ? "Un code de vérification à 6 chiffres sera envoyé à votre adresse email. Vous ajouterez votre CV juste après pour remplir votre profil."
                 : "Démonstration : le compte reste dans votre navigateur. Aucun mot de passe n’est envoyé ni stocké."}
             </div>
           </form>
         </>
-      ) : (
+      ) : step === "code" ? (
         <>
           <h1>Vérifiez votre email</h1>
           <p>
@@ -313,7 +445,7 @@ export default function InscriptionPage() {
             ) : null}
 
             <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
-              {loading ? "Vérification…" : "Vérifier et créer mon compte"}
+              {loading ? "Vérification…" : "Vérifier et continuer"}
               <ArrowRight size={16} />
             </button>
 
@@ -337,6 +469,140 @@ export default function InscriptionPage() {
               fois.
             </div>
           </form>
+        </>
+      ) : (
+        <>
+          <h1>Ajoutez votre CV</h1>
+          <p>
+            Votre assistant lit votre CV pour remplir votre profil : formation, expériences,
+            compétences et langues. Vous n&apos;aurez plus à répéter ces informations dans le
+            chat.
+          </p>
+
+          {cvProfile ? (
+            <div className="cv-done">
+              <div className="cv-done-head">
+                <CheckCircle2 size={18} />
+                <strong>Votre profil est prêt</strong>
+              </div>
+              <p className="cv-done-text">
+                Voici ce qui a été repris de votre CV. Vous pouvez modifier ces informations dans
+                les paramètres.
+              </p>
+              {previewLines.length > 0 ? (
+                <dl className="cv-summary">
+                  {previewLines.map((line) => (
+                    <div key={line.label}>
+                      <dt>{line.label}</dt>
+                      <dd>{line.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              <button
+                type="button"
+                className="btn btn-primary btn-block"
+                onClick={() => router.push("/dashboard")}
+              >
+                Ouvrir mon espace
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          ) : (
+            <form className="form" onSubmit={analyzeCv} noValidate>
+              <input
+                ref={cvInputRef}
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+                hidden
+                onChange={pickCv}
+              />
+
+              <div className="field">
+                <label htmlFor="cv-file">
+                  Votre CV
+                  <span className="hint">Obligatoire</span>
+                </label>
+                {cvFile ? (
+                  <div className="cv-file">
+                    <span className="cv-file-icon">
+                      <FileText size={18} />
+                    </span>
+                    <div className="cv-file-meta">
+                      <strong>{cvFile.name}</strong>
+                      <small>{fileSizeLabel(cvFile.size)}</small>
+                    </div>
+                    <button
+                      type="button"
+                      className="cv-file-remove"
+                      onClick={() => {
+                        setCvFile(null);
+                        setCvError(null);
+                      }}
+                      aria-label="Retirer le CV"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    id="cv-file"
+                    className="cv-drop"
+                    onClick={() => cvInputRef.current?.click()}
+                  >
+                    <span className="cv-drop-icon">
+                      <Upload size={20} />
+                    </span>
+                    <strong>Choisir mon CV</strong>
+                    <span>PDF, JPG, PNG ou WebP · 5 Mo maximum</span>
+                  </button>
+                )}
+                {cvFile ? (
+                  <button
+                    type="button"
+                    className="link-btn cv-change"
+                    onClick={() => cvInputRef.current?.click()}
+                  >
+                    Changer de fichier
+                  </button>
+                ) : null}
+              </div>
+
+              {cvError ? (
+                <span className="error-text">
+                  <AlertCircle size={13} />
+                  {cvError}
+                </span>
+              ) : null}
+
+              <button
+                type="submit"
+                className="btn btn-primary btn-block"
+                disabled={!cvFile || cvLoading}
+              >
+                {cvLoading ? "Analyse de votre CV…" : apiEnabled ? "Analyser mon CV et terminer" : "Terminer"}
+                <ArrowRight size={16} />
+              </button>
+
+              {cvError ? (
+                <button
+                  type="button"
+                  className="link-btn"
+                  onClick={() => router.push("/dashboard")}
+                >
+                  Continuer sans analyse pour le moment
+                </button>
+              ) : null}
+
+              <div className="demo-note">
+                <AlertCircle size={14} style={{ flex: "none", marginTop: 2 }} />
+                {apiEnabled
+                  ? "Votre CV sert uniquement à remplir votre profil. Il n’est pas conservé après l’analyse."
+                  : "Mode démonstration : le CV n’est pas analysé et n’est pas conservé."}
+              </div>
+            </form>
+          )}
         </>
       )}
 
