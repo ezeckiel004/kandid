@@ -10,7 +10,10 @@ import "./redesign.css";
 import "./landing-motion.css";
 import "./auth-editorial.css";
 import "./kandid-board.css";
+import "./kandid-cards.css";
 import "./kandid-pages.css";
+import "./kandid-insights.css";
+import "./kandid-secondary.css";
 
 export const metadata: Metadata = {
   title: "Kandid — Suivi de candidatures et de bourses",
